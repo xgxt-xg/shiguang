@@ -1,10 +1,15 @@
+import { Paged } from "./Paged";
 import { type Dish } from "./model";
 import { seed } from "./seed";
+import { useState } from "react";
+import chef from "./chef.png";
 const assets = import.meta.glob<string>("./covers/*.webp", {
   import: "default",
   eager: true,
 });
 const file = (id: string) => assets["./covers/" + id + ".webp"];
+const named = new Map(seed.map((d) => [d.name, d.id]));
+const covers = [...new Map(seed.map((d) => [d.cover ?? d.id, d])).values()];
 const fallback: Record<Dish["category"], string> = {
   荤菜: "in3",
   素菜: "in30",
@@ -14,9 +19,9 @@ const fallback: Record<Dish["category"], string> = {
 };
 export function suggested(d: Dish) {
   if (d.cover && file(d.cover)) return d.cover;
-  const match =
-    seed.find((x) => x.name === d.name) || seed.find((x) => x.id === d.id);
-  if (match) return match.id;
+  const match = named.get(d.name);
+  if (match) return match;
+  if (file(d.id)) return d.id;
   const clues: [RegExp, string][] = [
     [/肉丝/, "in26"],
     [/排骨/, "in4"],
@@ -43,6 +48,9 @@ export function suggested(d: Dish) {
 }
 export const localPhoto = (d: Dish) => file(suggested(d)) || file("in0");
 export const photo = (d: Dish) => d.image || localPhoto(d);
+export function fallbackPhoto(d: Dish, current: string) {
+  return d.image && current === d.image ? localPhoto(d) : chef;
+}
 export function Photo({ d }: { d: Dish }) {
   return (
     <img
@@ -52,31 +60,66 @@ export function Photo({ d }: { d: Dish }) {
       className="dish-photo"
       src={photo(d)}
       onError={(e) => {
-        e.currentTarget.src = localPhoto(d);
+        const el = e.currentTarget;
+        if (el.getAttribute("src") !== chef)
+          el.src = fallbackPhoto(d, el.getAttribute("src") ?? "");
       }}
     />
   );
 }
 export function Gallery({ d, pick }: { d: Dish; pick: (id: string) => void }) {
+  const [open, toggle] = useState(false),
+    [query, search] = useState("");
+  const shown = open
+    ? covers.filter((x) =>
+        [
+          x.name,
+          x.cuisine,
+          x.category,
+          ...x.tags,
+          ...x.ingredients.map((i) => i.name),
+        ].some((s) => s.includes(query.trim())),
+      )
+    : [];
   return (
-    <details className="gallery">
+    <details
+      className="gallery"
+      onToggle={(e) => {
+        toggle(e.currentTarget.open);
+        if (!e.currentTarget.open) search("");
+      }}
+    >
       <summary>从内置高质感美食封面挑选</summary>
-      <div>
-        {seed.map((x) => (
-          <button
-            aria-label={"选择封面 " + x.name}
-            aria-pressed={!d.image && suggested(d) === x.id}
-            key={x.id}
-            onClick={(e) => {
-              pick(x.id);
-              e.currentTarget.closest("details")!.open = false;
-            }}
-          >
-            <Photo d={x} />
-            <span>{x.name}</span>
-          </button>
-        ))}
-      </div>
+      {open && (
+        <>
+          <input
+            className="mt-2"
+            type="search"
+            placeholder="搜索封面菜名、食材或菜系"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <div key={query}>
+            <Paged items={shown} key={query}>
+              {(x) => (
+                <button
+                  aria-label={"选择封面 " + x.name}
+                  aria-pressed={!d.image && suggested(d) === x.id}
+                  key={x.id}
+                  onClick={(e) => {
+                    pick(x.id);
+                    e.currentTarget.closest("details")!.open = false;
+                  }}
+                >
+                  <Photo d={x} />
+                  <span>{x.name}</span>
+                </button>
+              )}
+            </Paged>
+          </div>
+          {!shown.length && <p>没有匹配的封面，请换个关键词</p>}
+        </>
+      )}
     </details>
   );
 }

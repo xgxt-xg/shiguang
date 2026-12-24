@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ImageDown, Download } from "lucide-react";
 import { type Dish, home, duration, day, fortune, fmt } from "./model";
 import { Modal, useApp } from "./ui";
+import chef from "./chef.png";
 import { photo, localPhoto } from "./Photos";
 
 import { saveImage, android } from "./platform";
@@ -19,14 +20,16 @@ type Props = {
 };
 async function cover(d: Dish) {
   const img = new Image();
-  img.src = photo(d);
-  try {
-    await img.decode();
-  } catch {
-    img.src = localPhoto(d);
-    await img.decode();
+  for (const src of new Set([photo(d), localPhoto(d), chef])) {
+    img.src = src;
+    try {
+      await img.decode();
+      return img;
+    } catch {
+      /* Offline, try the next local asset. */
+    }
   }
-  return img;
+  throw Error("无法加载海报图片");
 }
 
 async function draw({ kind, dishes, counts, caption }: Props, offset: number) {

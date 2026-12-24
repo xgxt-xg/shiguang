@@ -79,7 +79,7 @@ export async function distribution(browser, url) {
         .waitFor();
       await p.getByText("知道了").click();
     }
-    await p.getByText("导出 JSON").click();
+    await p.getByRole("button", { name: "导出 JSON", exact: true }).click();
     await p.getByRole("status").filter({ hasText: "默认浏览器打开" }).waitFor();
     await p.close();
   }
@@ -128,7 +128,7 @@ export async function distribution(browser, url) {
     (await install(native).count()) + (await apk(native).count()),
     0,
   );
-  await native.getByText("导出 JSON").click();
+  await native.getByRole("button", { name: "导出 JSON", exact: true }).click();
   await native.waitForFunction(() => window.shares.length === 1);
   await native.getByText("导出 Markdown 菜谱书").click();
   await native.waitForFunction(() => window.shares.length === 2);

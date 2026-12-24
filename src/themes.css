@@ -1904,3 +1904,11 @@ select,
     padding: 0 2px;
   }
 }
+
+.library-count {display:block;margin:16px 0 0 3px}
+.library .more-dishes,.group-grid .more-dishes,.gallery .more-dishes {
+ grid-column:1 / -1;justify-content:center;align-items:center;
+ width:100%;min-height:44px;color:var(--link);background:var(--shade);
+ border:1px solid var(--edge);border-radius:var(--button);font-size:14px;
+}
+.gallery button span {overflow-wrap:anywhere}

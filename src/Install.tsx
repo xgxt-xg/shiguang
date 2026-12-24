@@ -117,6 +117,12 @@ export function useInstall() {
         <div className="chips">
           {button}
           {/^https:\/\//i.test(release) && (
+            <small className="muted w-full">
+              安卓旧版换签提醒：先在旧应用「足迹 → 数据管理」导出 JSON
+              到应用外，确认备份可用后再换装。
+            </small>
+          )}
+          {/^https:\/\//i.test(release) && (
             <a
               href={release}
               className="soft"

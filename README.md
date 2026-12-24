@@ -1,4 +1,17 @@
-# 食光签 v2.3 终极体验版 · 今天吃什么
+# 食光签 v2.4.0 · 今天吃什么
+
+[打开正式网页版](https://shiguang-1vw.pages.dev/) · [更新日志](CHANGELOG.md)
+
+**安卓换签前先备份。** v2.3.0 的 Debug 包无法直接覆盖升级到 v2.4.0 的正式签名包。请先在旧版「足迹 → 数据管理」导出 JSON，保存到应用之外，在空白浏览器环境试导入并核对私房菜、历史与照片。确认备份可用后，再卸载旧包，安装新版并导入。备份不含 AI 接口设置。导入会替换当前数据，请勿在已有存档的环境中试导入。若旧版提示读取失败，请保留现场，先不要重置或卸载。
+
+## v2.4 使用指南
+
+- 在「美食库」搜索菜名、食材、菜系、标签、店铺或备注。默认展示 36 道，点底部「加载更多」继续浏览。搜索和「全选当前」覆盖全部匹配项，即使尚未加载。筛选后请留意原来勾选的菜品仍会保留。
+- 160 道自制菜和 96 道外卖·外出各有独立封面。编辑菜品时展开「从内置高质感美食封面挑选」，可按菜名或食材找图。新建存档增加「早餐不纠结」和「深夜解馋」分组。旧用户的现有分组保持原样。
+- 网页首次联网等待缓存完成，之后访问过的菜图可在当前缓存版本内离线查看。没有缓存的图片断网时用厨房插画代替，联网后重新打开。单文件与安卓包包含全部图片。
+- 数据管理显示当前存档的估算大小。浏览器实际配额和计费方式不同。记录无法读取时会暂停普通写入、导出与重置，请先检查存储权限、可用空间或此前的备份。
+- 关闭旧页面后升级，数据键仍为 `shiguang:1`，内部版本仍为 2。独立的 `catalog` 记录已提供的预置菜规模。v1 从 38 道补齐，v2.0–v2.3 从 64 道追加 192 道，保留删除状态、原有配方、自建菜和偏好。个人菜库实际总数会随增删而变化。
+
 
 [下载安卓 APK](https://github.com/xgxt-xg/shiguang/releases/latest) · [安卓构建记录](https://github.com/xgxt-xg/shiguang/actions/workflows/android-apk.yml)
 
@@ -26,7 +39,7 @@
 - 到最新 Release 的 Assets 下载 **食光签-android.apk**。GitHub 下载时文件名为 `shiguang-android.apk`，工作流 Artifact 和本地副本保留中文名。当前包名 `com.shiguang.eatwhat`，最低 Android 7，建议使用更新的系统 WebView。进入应用后无需安装 PWA。首次按返回键关闭最上层弹窗或回首页，首页连续两次按返回键退出。
 - 海报、小票、JSON 备份和 Markdown 菜谱书走系统分享面板。可选择支持保存文件的接收应用，具体选项由手机决定。临时文件写入应用缓存，下次启动会清理超过一天的导出文件。应用内、网页和单文件的数据相互独立，切换前先导出 JSON 备份。
 - 在 Actions → Android APK → Run workflow 手动构建，或推送 `v*` 标签。构建成功后可下载 `shiguang-android` Artifact，标签构建还会创建或更新对应 Release。源码版本取自 package.json，发布前同步更新版本号，versionCode 随工作流运行编号递增。
-- 在仓库 Settings → Secrets and variables → Actions 添加 `ANDROID_KEYSTORE_BASE64`（签名库的 Base64 内容）、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`，四项齐全时运行 assembleRelease 并校验签名。缺少任一项时构建可安装的 Debug 测试包。签名配置齐全但无效时构建失败。请自行保管长期签名库，勿提交密钥或密码。
+- 在仓库 Settings → Secrets and variables → Actions 添加 `ANDROID_KEYSTORE_BASE64`（签名库的 Base64 内容）、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`，四项齐全时运行 assembleRelease 并校验签名。正式标签缺少任一项时停止构建，手动构建可回退到 Debug 测试包。正式签名使用 PKCS12，流水线检查证书指纹、包名、版本和封面数。签名配置齐全但无效时构建失败。请自行保管长期签名库，勿提交密钥或密码。
 - **Debug 包仅供试用。** 不同云端构建的调试签名可能不同。换签名前先导出 JSON，再卸载旧版、安装新版并导入。要长期支持覆盖安装，应使用同一正式签名密钥。
 - 本机打包需 JDK 21、Android SDK 36 和 Build Tools 35。Windows 建议使用不含中文的工程路径。运行 `npm ci`、`npm run build:web`、`npx cap sync android`、`./android/gradlew.bat -p android assembleDebug`。同步时自动从网页图标生成五档 mipmap，安装包位于 `android/app/build/outputs/apk/debug/app-debug.apk`。
 
@@ -38,7 +51,7 @@
 - **统筹开做**　菜单里有两道以上带步骤的自制菜时，在清单页点击「一桌菜统筹开做」。每道菜按步骤用时之和倒推，步骤用时均为 0 时使用该菜总耗时。时间轴从开工时刻起算，不同颜色区分菜品。可勾选完成、启动并行计时、查看按实际份量合并的食材。步骤可能并行，请按灶具数量和实际进度调整。
 - **语音与实战日记**　支持语音识别的浏览器在分步做菜页显示「语音口令」。主动打开并授权麦克风后，可说「下一步」「下一条」「上一步」「重读」「再念一遍」「朗读」「计时」「开始计时」「材料」「看材料」。退出后停止监听。识别可能由浏览器在线处理，离线、权限受限或环境嘈杂时可用手动按钮。完成做菜后可跳过复盘，也可选择战绩、写心得、附一张最长边 600 像素的成品照。记录在菜谱详情可查、可删除。
 - **识谱与电子书**　本地识谱支持常见短视频文案、表情、话题和口语化的食材与步骤标题。批量导出见「足迹 → 数据管理 → 导出 Markdown 菜谱书」。按菜系分章，含外卖信息、日记和内嵌成品照片，不含模型设置。部分 Markdown 阅读器可能不显示内嵌图片。分享前请检查个人笔记、店名与照片，完整迁移请用 JSON。
-- **营养倾向**　64 道预置菜均有定性标签，可在编辑器修改。首页和美食库可按营养倾向筛选；智能排周餐时可优先选择轻卡低脂或高蛋白，在满足忌口、菜类和去重要求的候选中优先采用。标签仅供选择口味时参考，未计算实际热量或营养素含量。
+- **营养倾向**　256 道预置菜均有定性标签，可在编辑器修改。首页和美食库可按营养倾向筛选；智能排周餐时可优先选择轻卡低脂或高蛋白，在满足忌口、菜类和去重要求的候选中优先采用。标签仅供选择口味时参考，未计算实际热量或营养素含量。
 
 库存日期是便于计划的可编辑提醒。请以实际购入日期、包装和保存条件为准，勿仅凭颜色判断食品是否可食用。可参考 [FoodSafety.gov 食品冷藏与冷冻指南](https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts)。
 
@@ -113,17 +126,17 @@ npm run check
 ```
 
 - `npm run dev` 用于开发调试。`npm run build` 生成单文件 `dist/index.html` 并同步覆盖上级目录的 `食光签.html`。单文件包含完整字体和图片，不注册 Service Worker。
-- `npm run build:web` 使用 Vite web 模式，生成 `dist-web/`。用 `npm run preview:web` 本地预览。网页按需读取独立 WebP，包含 192 和 512 像素图标、应用清单与按构建内容更新的离线缓存。首次加载后会在后台缓存本站构建资源，包含全部菜品封面。仅缓存清单中列出的静态文件，跳过 AI 请求。
+- `npm run build:web` 使用 Vite web 模式，生成 `dist-web/`。用 `npm run preview:web` 本地预览。网页按需读取独立 WebP，包含 192 和 512 像素图标、应用清单与按构建内容更新的离线缓存。首次加载只预缓存应用壳，菜品封面在访问后按需缓存。仅缓存清单中列出的静态文件，跳过 AI 请求。
 - 部署时将 **dist-web 里的全部内容** 放到同一 HTTPS 静态目录，保留 assets 目录结构，以斜杠结尾的网址访问。首次联网打开并等缓存完成后，可通过浏览器的安装或添加到主屏幕功能使用。更新后关闭旧标签再重新打开。浏览器清理缓存后需要再次联网。
 - 本地文件与网站的浏览器数据相互独立。切换时请先在原版导出 JSON，再到新版导入。模型配置单独填写。
 
-完整测试需先生成上述两种构建。tests/distribution.mjs 检查 Pages 缓存规则、安装入口、微信与 QQ 指引，使用模拟原生桥验证安卓返回键、四种导出和跳过离线脚本注册。tests/experience.mjs 验证库存流转、菜谱清洗、营养偏好、语音模拟、日记、时间轴及小票和电子书导出。tests/v22.json 是 v2.2 的隔离测试备份。tests/complete.mjs 验证快捷分组、临时项、扇区指针、点单、避雷、周计划和批量管理。tests/web.mjs 启动临时本机 HTTP 服务，验证子目录离线重载、64 张独立封面和离线海报。tests/v21.json 来自旧版隔离浏览器测试样本。
+完整测试需先生成上述两种构建。tests/catalog.mjs 核对 256 道菜的完整性、历史存档、分页和故障保护。tests/v23.json 为隔离生成的旧版样本。tests/distribution.mjs 检查 Pages 缓存规则、安装入口、微信与 QQ 指引，使用模拟原生桥验证安卓返回键、四种导出和跳过离线脚本注册。tests/experience.mjs 验证库存流转、菜谱清洗、营养偏好、语音模拟、日记、时间轴及小票和电子书导出。tests/v22.json 是 v2.2 的隔离测试备份。tests/complete.mjs 验证快捷分组、临时项、扇区指针、点单、避雷、周计划和批量管理。tests/web.mjs 启动临时本机 HTTP 服务，验证子目录离线重载、256 张独立封面和离线海报。tests/v21.json 来自旧版隔离浏览器测试样本。
 
-测试默认使用本机 Chrome 独立浏览器上下文。可设置 CHANNEL=msedge。tests/workflow.mjs 在桌面和手机视口检查核心流程、主题、封面解码与关键文字颜色对比度，截图存入 tests。tests/extras.mjs 及 tests/upgrade.mjs 检查旧数据、分组、识谱、在线响应、超时和导出脱敏。tests/v1.json 是用旧版生成并加入测试记录的样本。联网模型和剪贴板接口使用模拟测试，不需密钥。语音和常亮覆盖模拟支持、拒绝与缺失场景。分享回导覆盖 40 道自制菜的四档份量，另测空白菜谱、自定义单位、多行内容及小数计时。海报测试在浏览器中下载并核验 PNG。运行 node tests/screens.mjs 可额外生成 5 种宽度的首页截图。
+测试默认使用本机 Chrome 独立浏览器上下文。可设置 CHANNEL=msedge。tests/workflow.mjs 在桌面和手机视口检查核心流程、主题、封面解码与关键文字颜色对比度，截图存入 tests。tests/extras.mjs 及 tests/upgrade.mjs 检查旧数据、分组、识谱、在线响应、超时和导出脱敏。tests/v1.json 是用旧版生成并加入测试记录的样本。联网模型和剪贴板接口使用模拟测试，不需密钥。语音和常亮覆盖模拟支持、拒绝与缺失场景。分享回导覆盖 160 道自制菜的四档份量，另测空白菜谱、自定义单位、多行内容及小数计时。海报测试在浏览器中下载并核验 PNG。运行 node tests/screens.mjs 可额外生成 5 种宽度的首页截图。
 
 ## 源码与素材
 
-- src/model.ts、seed.ts、store.ts 定义数据、64 道预置菜、迁移校验及合并规则。
+- src/model.ts、seed.ts、data/、store.ts 定义数据、256 道预置菜、迁移校验及合并规则。
 - src/App.tsx、ui.tsx、Theme.tsx 与 themes.css 管理导航、弹窗、计时和主题。
 - src/Decide.tsx、Games.tsx 实现四种玩法。src/Library.tsx、Recipe.tsx、Photos.tsx 负责美食库与菜谱。
 - src/Board.tsx、Batch.tsx、Planner.tsx 负责自选盘面、批量管理和每周计划。
@@ -131,5 +144,5 @@ npm run check
 - src/Pantry.tsx 管理库存，Timeline.tsx 统筹多菜，Practice.tsx 处理语音口令与日记，cookbook.ts 导出 Markdown。
 - src/Preferences.tsx 负责忌口和标签管理。src/Poster.tsx 使用 Canvas 生成主题海报和点餐小票。
 - src/parser.ts 负责提示词、分享文本和解析。src/Assistant.tsx 负责本地识谱、配置和在线请求。
-- 64 张 300 × 300 像素的写实风格封面由 AI 为本项目生成，存放于 src/covers。图片用于示意，个别摆盘、配料或熟度可能与菜谱不同。scripts/covers.cjs 可接收四张按菜品编号排列的 4×4 原图重新切分，正常构建直接使用已包含的 WebP。
+- 原有 64 张 300 × 300 和新增 192 张 280 × 280 的写实风格封面由 AI 为本项目生成，存放于 src/covers。图片用于示意，个别摆盘、配料或熟度可能与菜谱不同。scripts/covers.cjs 可接收四张旧版 4×4 原图，使用 --v24 参数则接收十二张新增原图，顺序见 scripts/cover-prompts.json，正常构建直接使用已包含的 WebP。
 - 猫咪插画由 AI 生成，字体为站酷快乐体，Web 版使用其精简字形子集 Shiguang Display，辅助图标来自 Google Noto Emoji 和 Lucide。许可文本随页面内嵌，见「足迹 → 数据管理」。

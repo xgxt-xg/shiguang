@@ -19,7 +19,7 @@ import {
   Moon,
   Clock3,
 } from "lucide-react";
-import { Photo, photo, localPhoto } from "./Photos";
+import { Photo, photo, fallbackPhoto } from "./Photos";
 import confetti from "canvas-confetti";
 import {
   fortune,
@@ -380,9 +380,12 @@ function Wheel({
                           height={r * 2}
                           clipPath={"url(#slicePhoto" + i + ")"}
                           preserveAspectRatio="xMidYMid slice"
-                          onError={(e) =>
-                            e.currentTarget.setAttribute("href", localPhoto(d))
-                          }
+                          onError={(e) => {
+                            const el = e.currentTarget,
+                              current = el.getAttribute("href") ?? "",
+                              next = fallbackPhoto(d, current);
+                            if (current !== next) el.setAttribute("href", next);
+                          }}
                         />
                       </>
                     )}

@@ -147,6 +147,7 @@ export interface UserPreferences {
   pantry: string[];
 }
 export interface Data {
+  catalog?: number;
   pantryItems: PantryItem[];
   version: 2;
   collections: Collection[];

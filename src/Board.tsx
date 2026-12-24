@@ -1,3 +1,4 @@
+import { Paged } from "./Paged";
 import { useState } from "react";
 import { Pencil, Settings2, Plus, X } from "lucide-react";
 import { type Dish, initial, uid, toggle } from "./model";
@@ -194,24 +195,26 @@ export function BoardPicker({
           value={q}
           onChange={(e) => search(e.target.value)}
         />
-        <div className="group-grid">
-          {shown.map((d) => (
-            <button
-              key={d.id}
-              aria-label={d.name}
-              aria-pressed={list.includes(d)}
-              onClick={() => {
-                if (!list.includes(d) && list.length === 12)
-                  return toast("最多选择 12 道");
-                set(toggle(list, d));
-              }}
-            >
-              <Tick done={list.includes(d)} />
-              <Food d={d} size={32} />
-              {d.name}
-              <small>{d.weight}×</small>
-            </button>
-          ))}
+        <div className="group-grid" key={q}>
+          <Paged items={shown} key={q}>
+            {(d) => (
+              <button
+                key={d.id}
+                aria-label={d.name}
+                aria-pressed={list.includes(d)}
+                onClick={() => {
+                  if (!list.includes(d) && list.length === 12)
+                    return toast("最多选择 12 道");
+                  set(toggle(list, d));
+                }}
+              >
+                <Tick done={list.includes(d)} />
+                <Food d={d} size={32} />
+                {d.name}
+                <small>{d.weight}×</small>
+              </button>
+            )}
+          </Paged>
           {!shown.length && <p>没有可选菜品</p>}
         </div>
         <small>

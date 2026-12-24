@@ -1,3 +1,4 @@
+import { Paged } from "./Paged";
 import { useState } from "react";
 import {
   FolderHeart,
@@ -144,20 +145,25 @@ export function Collections({
                     </button>
                   </div>
                 </div>
-                <div className="group-grid">
-                  {shown.map((d) => (
-                    <button
-                      key={d.id}
-                      aria-pressed={draft.dishIds.includes(d.id)}
-                      onClick={() =>
-                        edit({ ...draft, dishIds: toggle(draft.dishIds, d.id) })
-                      }
-                    >
-                      <Tick done={draft.dishIds.includes(d.id)} />
-                      <Food d={d} size={34} />
-                      {d.name}
-                    </button>
-                  ))}
+                <div className="group-grid" key={q}>
+                  <Paged items={shown} key={q}>
+                    {(d) => (
+                      <button
+                        key={d.id}
+                        aria-pressed={draft.dishIds.includes(d.id)}
+                        onClick={() =>
+                          edit({
+                            ...draft,
+                            dishIds: toggle(draft.dishIds, d.id),
+                          })
+                        }
+                      >
+                        <Tick done={draft.dishIds.includes(d.id)} />
+                        <Food d={d} size={34} />
+                        {d.name}
+                      </button>
+                    )}
+                  </Paged>
                 </div>
                 <button className="primary" onClick={save}>
                   保存分组

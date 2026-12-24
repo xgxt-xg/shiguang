@@ -120,7 +120,7 @@ function App() {
     const next = { ...live.current, ...patch };
     try {
       if (blocked && !patch.version) {
-        toast("原数据读取失败，请先在足迹中导入备份或重置");
+        toast("原存档已保护，请在足迹中查看恢复说明");
         return false;
       }
       localStorage.setItem(key, JSON.stringify(next));
@@ -191,6 +191,7 @@ function App() {
   const pending = data.shopping.filter((i) => !i.done).length;
   const api: ContextType<typeof state> = {
     data,
+    blocked,
     update,
     toast,
     ask: (msg, action, verb = "确定") => setConfirm({ msg, action, verb }),
@@ -399,7 +400,10 @@ function App() {
         </header>
         {page !== 3 && install.banner}
         {blocked && (
-          <p>本地数据读取失败，已保护原记录。请到足迹页导入备份或重置。</p>
+          <p>
+            无法读取本地存档，已暂停保存。当前是示例内容，请到「足迹 →
+            数据管理」查看恢复说明。
+          </p>
         )}
         {!!consumed.length && (
           <div className="use-stock tip between wrap">
@@ -529,6 +533,22 @@ if (
   window.addEventListener(
     "load",
     () => {
+      if (!navigator.serviceWorker.controller) {
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => {
+            const urls = performance
+              .getEntriesByType("resource")
+              .map((r) => r.name)
+              .filter((url) => /\/assets\/(?:in|out)\d+-.+\.webp$/.test(url));
+            navigator.serviceWorker.controller?.postMessage({
+              type: "seen-covers",
+              urls,
+            });
+          },
+          { once: true },
+        );
+      }
       navigator.serviceWorker
         .register("./sw.js")
         .catch(() => console.warn("离线缓存未启用"));

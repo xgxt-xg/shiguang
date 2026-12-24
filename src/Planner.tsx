@@ -1,3 +1,4 @@
+import { Paged } from "./Paged";
 import { useState } from "react";
 import {
   Dices,
@@ -306,24 +307,26 @@ export function Planner({ back }: { back: () => void }) {
               onChange={(e) => search(e.target.value)}
               placeholder="搜索菜名、店铺或标签"
             />
-            <div className="group-grid">
-              {choices.map((d) => (
-                <button
-                  key={d.id}
-                  onClick={() => {
-                    if (
-                      patch(slot, [
-                        ...(plan[slot] ?? []),
-                        { id: d.id, count: people },
-                      ])
-                    )
-                      edit("");
-                  }}
-                >
-                  <Food d={d} />
-                  {d.name}
-                </button>
-              ))}
+            <div className="group-grid" key={query}>
+              <Paged items={choices} key={query}>
+                {(d) => (
+                  <button
+                    key={d.id}
+                    onClick={() => {
+                      if (
+                        patch(slot, [
+                          ...(plan[slot] ?? []),
+                          { id: d.id, count: people },
+                        ])
+                      )
+                        edit("");
+                    }}
+                  >
+                    <Food d={d} />
+                    {d.name}
+                  </button>
+                )}
+              </Paged>
             </div>
             <small>
               {choices.length

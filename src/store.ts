@@ -30,15 +30,30 @@ export function expiry(days: number, now = Date.now()) {
   date.setDate(date.getDate() + days);
   return date.getTime();
 }
+const seafood = /虾|鱼|蟹|鱿|蛤蜊|蛏子|贝柱|海参|扇贝|生蚝/;
+const meat =
+  /肉|排骨|鸡胸|鸡腿|鸡翅|鸡中翅|三黄鸡|乌鸡|鸡块|鸭|肥牛|牛腩|牛柳|里脊|羊腩|猪肚|火腿|腊肠|培根/;
+const greens = /菜|西兰花|韭黄|香椿|蒜薹|蒜苗|豆芽|芦笋|秋葵|九层塔|西芹/;
+const produce =
+  /瓜|茄|番茄|西红柿|萝卜|辣椒|青椒|小米椒|彩椒|姜|葱|蒜|木耳|菇|口蘑|笋|四季豆|荷兰豆|豌豆|藕|山药|荸荠|百合|芋头|土豆|红薯|马铃薯|玉米|香蕉|柠檬|青柠|牛油果|菠萝|莓|梨|芒果|柚|苹果|橙|水果|西葫芦|板栗/;
+const dry =
+  /罐头|干茶树菇|干银耳|干裙带菜|海带|紫菜|梅干菜|芽菜|酸菜|酸萝卜|腐竹|干辣椒|红枣|莲子|桂圆干|松仁|花生|绿豆$|盐|糖|酱|醋|面粉|大米|小米$|西米|燕麦|红茶|粉丝|意面|海苔|虾皮|蒸鱼豉油|蚝油|^(?:食用|花生|橄榄|香|红|辣椒|麻|黄)?油$|淀粉/;
+const chilled =
+  /豆腐|香干|牛奶|酸奶|椰奶|奶油|芝士|奶酪|年糕|河粉|乌冬|馄饨皮|面条|碱水面|宽面|米饭|吐司|全麦饼/;
+// Planning reminders for new stock only. Packaging and actual storage take precedence.
 export function pantryDefaults(name: string): [PantryItem["zone"], number] {
   if (/冷冻|速冻/.test(name)) return ["冷冻", 30];
-  if (/青菜|空心菜|西兰花|韭菜|菠菜|生菜|油菜/.test(name)) return ["冷藏", 3];
-  if (/肉|排骨|虾|鱼|鸡胸|鸡腿|鸡中翅|牛腩|里脊/.test(name)) return ["冷藏", 2];
-  if (/番茄|西红柿|黄瓜|茄子|香菇/.test(name)) return ["冷藏", 5];
-  if (/土豆|胡萝卜|洋葱|葱姜蒜|马铃薯/.test(name)) return ["常温", 10];
-  if (/鸡蛋/.test(name)) return ["冷藏", 14];
-  if (/牛奶|豆腐/.test(name)) return ["冷藏", 7];
-  if (/盐|糖|面粉|大米|醋|酱油/.test(name)) return ["常温", 30];
+  if (/牛奶|酸奶|芝士|奶酪|奶油|黄油|腊肠|火腿|培根/.test(name))
+    return ["冷藏", 5];
+  if (/虾皮|酸菜|酸萝卜|海带|熟猪肚/.test(name)) return ["冷藏", 3];
+  if (dry.test(name)) return ["常温", 30];
+  if (/鸡蛋|皮蛋/.test(name)) return ["冷藏", 14];
+  if (seafood.test(name) || /豆芽|米饭|鲜河粉/.test(name)) return ["冷藏", 1];
+  if (meat.test(name) || chilled.test(name)) return ["冷藏", 2];
+  if (/土豆|洋葱|马铃薯|红薯|芋头/.test(name)) return ["常温", 10];
+  if (/莲藕|山药|四季豆|西葫芦|丝瓜|包菜|胡萝卜/.test(name)) return ["冷藏", 5];
+  if (greens.test(name) || /菇|蘑|木耳|菌/.test(name)) return ["冷藏", 3];
+  if (produce.test(name)) return ["冷藏", 5];
   return ["冷藏", 3];
 }
 export function newStock(name: string): PantryItem {
@@ -88,6 +103,17 @@ function defaults(dishes: Dish[]) {
       emoji: "🎉",
       dishIds: [0, 1, 4, 5, 8, 11, 14, 24, 25, 27, 39].map((i) => "in" + i),
     },
+    ...[
+      ["breakfast", "早餐不纠结", "🌅", "早餐"],
+      ["late", "深夜解馋", "🌙", "夜宵"],
+    ].map(([id, name, emoji, meal]) => ({
+      id,
+      name,
+      emoji,
+      dishIds: dishes
+        .filter((d) => d.tags.includes(meal) && d.category !== "饮品")
+        .map((d) => d.id),
+    })),
   ];
   const menu = (ids: number[], count: number) =>
     ids
@@ -113,6 +139,7 @@ function defaults(dishes: Dish[]) {
 }
 export const fresh = (): Data => ({
   version: 2,
+  catalog: seed.length,
   ...defaults(seed),
   aiConfig: emptyAI(),
   dishes: seed,
@@ -153,16 +180,22 @@ export function restore(raw: string): Data {
   if (!legacy && v.version !== 2) throw Error("不支持的备份版本");
   if (!ids(v.dishes)) throw Error("菜品数据有误");
   const existing = new Set(v.dishes.map((d) => d.id));
-  if (legacy) {
-    // In v1 a missing original ID means deletion, not an invitation to reseed.
-    const additions = seed.filter((d) =>
-      /^in/.test(d.id) ? +d.id.slice(2) >= 24 : +d.id.slice(3) >= 14,
+  // The catalog watermark records which IDs have already been offered, even if deleted.
+  const catalog = legacy ? 38 : (v.catalog ?? 64);
+  if (![38, 64, seed.length].includes(catalog))
+    throw Error("不支持的菜库版本，请使用新版食光签");
+  if (catalog < seed.length) {
+    const additions = seed.filter(
+      (d, position) =>
+        !existing.has(d.id) &&
+        (position >= 64 ||
+          (catalog === 38 &&
+            (/^in/.test(d.id) ? +d.id.slice(2) >= 24 : +d.id.slice(3) >= 14))),
     );
-    v.dishes.push(
-      ...structuredClone(additions.filter((d) => !existing.has(d.id))),
-    );
-    v.version = 2;
+    v.dishes.push(...structuredClone(additions));
   }
+  v.catalog = seed.length;
+  v.version = 2;
   for (const d of v.dishes) {
     const base = seed.find((x) => x.id === d.id);
     d.blacklisted ??= false;
@@ -319,7 +352,7 @@ export function restore(raw: string): Data {
 export function load() {
   try {
     const s = localStorage.getItem(key);
-    if (!s) return { data: fresh(), error: false };
+    if (s === null) return { data: fresh(), error: false };
     const data = restore(s),
       stored = JSON.parse(s);
     const cfg = stored.aiConfig;
@@ -330,7 +363,8 @@ export function load() {
         model: cfg.model,
       };
     if (
-      stored.version === 1 ||
+      stored.catalog !== data.catalog ||
+      stored.version !== 2 ||
       !stored.prefs.avoid ||
       !stored.pantryItems ||
       stored.prefs.kitchenName == null ||
@@ -414,6 +448,11 @@ const families = new Map<string, string[]>([
       "腊肉",
       "红烧肉",
       "肉馅",
+      "猪肚",
+      "腊肠",
+      "火腿",
+      "梅花肉",
+      "叉烧酱",
       "肉片",
       "叉烧",
       "pork",
@@ -493,21 +532,13 @@ export function filter(data: Data, f: Filter) {
   );
 }
 export function section(i: Ingredient): Section {
-  if (
-    /鲈鱼|三文鱼|猪里脊|鸡蛋|鲜虾|牛腩|瘦肉|皮蛋|五花肉|鸡中翅|鸡胸|鸡腿|排骨|猪肉|牛肉|鱼|肉末|水产|羊肉|鸭肉/.test(
-      i.name,
-    )
-  )
-    return sections[1];
-  if (
-    /冬瓜|鲜香菇|萝卜|蓝莓|西柚|芒果|草莓|彩椒|菠萝|韭菜|番茄|土豆|葱|姜|蒜|青椒|黄瓜|茄子|菜|西兰花|玉米|萝卜|香蕉|柠檬|牛油果|鲜木耳|苹果|橙子|水果/.test(
-      i.name,
-    )
-  )
-    return sections[0];
-  if (i.extra || /糖|盐|酱|油|醋|紫菜|粉丝|大米|红茶|木耳|花生米/.test(i.name))
+  const n = i.name;
+  if (dry.test(n) || chilled.test(n) || /调料|香料|花椒|胡椒/.test(n))
     return sections[2];
-  return sections[3];
+  if (meat.test(n) || seafood.test(n) || /鸡蛋|皮蛋|水产|鹌鹑蛋/.test(n))
+    return sections[1];
+  if (produce.test(n) || greens.test(n) || /菌菇/.test(n)) return sections[0];
+  return i.extra ? sections[2] : sections[3];
 }
 export type Batch = { dish: Dish; parts: Ingredient[] };
 export function merge(list: ShoppingItem[], batches: Batch[]) {

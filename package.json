@@ -1,6 +1,6 @@
 {
   "name": "shiguang",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "build:web": "tsc --noEmit && node scripts/web.mjs prepare && vite build --mode web && node scripts/web.mjs finish",
     "preview:web": "vite preview --mode web",
     "preview": "vite preview",
-    "check": "node tests/workflow.mjs && node tests/extras.mjs && node tests/web.mjs"
+    "check": "node tests/catalog.mjs && node tests/workflow.mjs && node tests/extras.mjs && node tests/web.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",

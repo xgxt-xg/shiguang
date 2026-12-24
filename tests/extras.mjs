@@ -41,7 +41,7 @@ try {
   };
   await swipe(1);
   await swipe(-1);
-  await see("左滑跳过，右滑喜欢 · 3 / 64");
+  await see("左滑跳过，右滑喜欢 · 3 / 256");
   await click("退出本局");
   await click("双人默契");
   await click(/开始盲选/);
@@ -81,7 +81,7 @@ try {
   await see("榴莲披萨（副本）");
   await click("删除菜品");
   await click("删除", dialog);
-  assert.equal((await data()).dishes.length, 65);
+  assert.equal((await data()).dishes.length, 257);
   await click("新增菜品");
   await dialog.getByLabel("菜品名称").fill("嫩蒸蛋");
   await click("添加主料");
@@ -98,7 +98,7 @@ try {
   await click("收藏", dialog);
   await click("关闭", dialog);
   await p.reload();
-  assert.equal((await data()).dishes.length, 66);
+  assert.equal((await data()).dishes.length, 258);
   await click(/场景筛选/);
   await click("只看收藏");
   await click(/查看 1 道候选/);

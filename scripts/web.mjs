@@ -58,6 +58,10 @@ if (process.argv[2] === "prepare") {
         : f.name,
     )
     .sort();
+  const covers = files.filter((f) =>
+    /^assets\/(?:in|out)\d+-.+\.webp$/.test(f),
+  );
+  const core = files.filter((f) => !covers.includes(f));
   const hash = createHash("sha256");
   const worker = await readFile("scripts/sw.js", "utf8");
   hash.update(worker);
@@ -68,7 +72,9 @@ if (process.argv[2] === "prepare") {
     "const VERSION=" +
       JSON.stringify(version) +
       ", FILES=" +
-      JSON.stringify(files) +
+      JSON.stringify(core) +
+      ", COVERS=" +
+      JSON.stringify(covers) +
       ";\n" +
       worker,
   );
@@ -87,5 +93,12 @@ if (process.argv[2] === "prepare") {
   Cache-Control: public, max-age=31536000, immutable
 `,
   );
-  console.log("PWA cache", version, files.length, "files");
+  console.log(
+    "PWA cache",
+    version,
+    core.length,
+    "core",
+    covers.length,
+    "covers",
+  );
 }

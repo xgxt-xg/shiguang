@@ -180,13 +180,14 @@ export async function complete(p) {
   await click("就吃它了！");
   const recorded = await ds();
   assert.equal(recorded.history[0].items[0].name, "公司食堂二楼");
-  assert.equal(recorded.dishes.length, 64);
+  assert.equal(recorded.dishes.length, 256);
   await click("开始转盘");
   await click("存入美食库");
   assert.equal(await modal.getByLabel("菜品名称").inputValue(), "公司食堂二楼");
   await close();
   await click("恢复自动抽盘");
   await click("自选盘面");
+  await modal.getByPlaceholder("搜索库内菜品、食材或标签").fill(out.name);
   await click(new RegExp(out.name), modal);
   await click(/确认上盘/);
   await click("开始转盘");
@@ -201,9 +202,12 @@ export async function complete(p) {
   assert.equal(await sectors.count(), 0);
   await click("恢复自动抽盘");
   await click("美食库", nav);
+  await p.locator(".library .more-dishes").click();
   await p.locator(".blacklisted").waitFor();
   await click("隐藏已避雷");
-  assert.equal(await p.locator(".tile").count(), 63);
+  while (await p.locator(".library .more-dishes").count())
+    await p.locator(".library .more-dishes").click();
+  assert.equal(await p.locator(".tile").count(), 255);
   await click("隐藏已避雷");
   await click("冰箱找菜");
   await click("鸡蛋");

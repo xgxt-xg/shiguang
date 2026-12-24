@@ -1,8 +1,9 @@
-// VERSION and FILES are generated from this build's output.
+// VERSION, FILES and COVERS are generated from this build's output.
 const scope = self.registration.scope;
 const prefix = "shiguang:" + scope + ":";
 const name = prefix + VERSION;
 const assets = new Set(FILES.map((file) => new URL(file, scope).href));
+const covers = new Set(COVERS.map((file) => new URL(file, scope).href));
 const index = new URL("index.html", scope).href;
 self.addEventListener("install", (event) =>
   event.waitUntil(
@@ -38,6 +39,10 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const path = req.url.split("?")[0];
   const key = path === scope ? index : path;
+  if (covers.has(key)) {
+    event.respondWith(cover(key));
+    return;
+  }
   if (!assets.has(key)) return;
   event.respondWith(
     caches
@@ -45,4 +50,30 @@ self.addEventListener("fetch", (event) => {
       .then((cache) => cache.match(key))
       .then((response) => response ?? fetch(req)),
   );
+});
+
+async function cover(url) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(url);
+  if (hit) return hit;
+  const response = await fetch(url);
+  if (
+    response.ok &&
+    !response.redirected &&
+    response.headers.get("content-type")?.startsWith("image/")
+  ) {
+    try {
+      await cache.put(url, response.clone());
+    } catch {
+      /* Display even when quota is exhausted. */
+    }
+  }
+  return response;
+}
+// Requests before the very first controller claim did not pass through fetch.
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "seen-covers" || !Array.isArray(event.data.urls))
+    return;
+  const seen = new Set(event.data.urls.filter((url) => covers.has(url)));
+  event.waitUntil(Promise.allSettled([...seen].map(cover)));
 });

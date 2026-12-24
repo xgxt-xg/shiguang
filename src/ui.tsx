@@ -9,11 +9,12 @@ import {
 import { X, Check, Clipboard, ChefHat, Bike, Heart } from "lucide-react";
 import { type Data, type Dish, home } from "./model";
 import type { Batch } from "./store";
-import { photo, localPhoto } from "./Photos";
+import { photo, fallbackPhoto } from "./Photos";
 import faces from "./emoji.json";
 import chef from "./chef.png";
 export const state = createContext<{
   data: Data;
+  blocked: boolean;
   update: (d: Partial<Data>, msg?: string) => boolean;
   toast: (msg: string) => void;
   ask: (msg: string, action: () => void, verb?: string) => void;
@@ -52,7 +53,9 @@ export function Food({
       {src ? (
         <img
           onError={(e) => {
-            if (d) e.currentTarget.src = localPhoto(d);
+            const el = e.currentTarget;
+            if (d && el.getAttribute("src") !== chef)
+              el.src = fallbackPhoto(d, el.getAttribute("src") ?? "");
           }}
           loading={import.meta.env.MODE === "web" ? "lazy" : "eager"}
           className={d ? "cover" : ""}

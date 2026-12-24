@@ -1,3 +1,4 @@
+import { Paged } from "./Paged";
 import { Batch } from "./Batch";
 import { ListChecks } from "lucide-react";
 import { useState } from "react";
@@ -42,6 +43,12 @@ const common = [
   "排骨",
   "胡萝卜",
   "鸡中翅",
+  "金针菇",
+  "包菜",
+  "肥牛",
+  "山药",
+  "虾仁",
+  "莲藕",
 ];
 
 export default function Library({
@@ -336,67 +343,88 @@ export default function Library({
       {batch && (
         <Batch ids={batch} select={select} shown={list.map((x) => x.d.id)} />
       )}
+      <small className="muted library-count">
+        共 {list.length} 道美食{batch && " · 全选包含尚未加载的结果"}
+      </small>
       <div className="library">
-        {list.map(({ d, score, miss }) => (
-          <article
-            className={
-              "paper " +
-              (d.blacklisted ? "blacklisted " : "") +
-              (batch?.includes(d.id) ? "picked" : "")
-            }
-            key={d.id}
-          >
-            <button
-              className="tile scenic"
-              aria-label={batch ? "选择 " + d.name : undefined}
-              aria-pressed={batch?.includes(d.id)}
-              onClick={() => (batch ? select(toggle(batch, d.id)) : view(d))}
-              style={{ background: d.color }}
+        <Paged
+          items={list}
+          key={JSON.stringify([
+            page,
+            q,
+            kind,
+            cat,
+            nutrition,
+            cuisine,
+            group,
+            sel,
+            sort,
+            hideBlack,
+            hide,
+            fridge && pantry,
+          ])}
+        >
+          {({ d, score, miss }) => (
+            <article
+              className={
+                "paper " +
+                (d.blacklisted ? "blacklisted " : "") +
+                (batch?.includes(d.id) ? "picked" : "")
+              }
+              key={d.id}
             >
-              <Photo d={d} />
-              <h3>{d.name}</h3>
-            </button>
-            {blocked.has(d.id) && <span className="avoid-badge">含忌口</span>}
-            {d.blacklisted && (
-              <span className="avoid-badge blocked">💣 已避雷</span>
-            )}
-            {batch ? (
-              <span className="batch-cover">
-                <Tick done={batch.includes(d.id)} />
-              </span>
-            ) : (
-              <Fav dish={d} />
-            )}
-            <div
-              className="pad"
-              onClick={batch ? () => select(toggle(batch, d.id)) : undefined}
-            >
-              <b className="tile-cuisine">{d.cuisine}</b>{" "}
-              <small>{d.nutrition}</small>
-              {d.modified && <small className="accent"> 我的私房版</small>}
-              <p>
-                {d.category} · ¥{d.price}/人 ·{" "}
-                {home(d) ? duration(d) : d.shop || d.rating + " 星"}
-                {counts.has(d.id) && " · 吃过 " + counts.get(d.id) + " 次"}
-              </p>
-              {fridge && (
-                <div className={miss.length ? "accent" : "text-green-700"}>
-                  {Math.floor(score * 100)}% ·{" "}
-                  {miss.length ? "还差 " + miss.join("、") : "立刻能做"}
-                </div>
+              <button
+                className="tile scenic"
+                aria-label={batch ? "选择 " + d.name : undefined}
+                aria-pressed={batch?.includes(d.id)}
+                onClick={() => (batch ? select(toggle(batch, d.id)) : view(d))}
+                style={{ background: d.color }}
+              >
+                <Photo d={d} />
+                <h3>{d.name}</h3>
+              </button>
+              {blocked.has(d.id) && <span className="avoid-badge">含忌口</span>}
+              {d.blacklisted && (
+                <span className="avoid-badge blocked">💣 已避雷</span>
               )}
-              <div className="between mt-3">
-                <Kind dish={d} />
-                {!batch && (
-                  <button className="link" onClick={() => add([d])}>
-                    <ShoppingBasket />
-                    加菜单
-                  </button>
+              {batch ? (
+                <span className="batch-cover">
+                  <Tick done={batch.includes(d.id)} />
+                </span>
+              ) : (
+                <Fav dish={d} />
+              )}
+              <div
+                className="pad"
+                onClick={batch ? () => select(toggle(batch, d.id)) : undefined}
+              >
+                <b className="tile-cuisine">{d.cuisine}</b>{" "}
+                <small>{d.nutrition}</small>
+                {d.modified && <small className="accent"> 我的私房版</small>}
+                <p>
+                  {d.category} · ¥{d.price}/人 ·{" "}
+                  {home(d) ? duration(d) : d.shop || d.rating + " 星"}
+                  {counts.has(d.id) && " · 吃过 " + counts.get(d.id) + " 次"}
+                </p>
+                {fridge && (
+                  <div className={miss.length ? "accent" : "text-green-700"}>
+                    {Math.floor(score * 100)}% ·{" "}
+                    {miss.length ? "还差 " + miss.join("、") : "立刻能做"}
+                  </div>
                 )}
+                <div className="between mt-3">
+                  <Kind dish={d} />
+                  {!batch && (
+                    <button className="link" onClick={() => add([d])}>
+                      <ShoppingBasket />
+                      加菜单
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          )}
+        </Paged>
       </div>
       {!list.length && (
         <Empty>

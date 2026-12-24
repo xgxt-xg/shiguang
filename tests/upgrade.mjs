@@ -13,7 +13,7 @@ async function roundTrip() {
       await vite.ssrLoadModule("/src/parser.ts");
     const { matchAvoid } = await vite.ssrLoadModule("/src/store.ts");
     const recipes = seed.filter((d) => d.kind === "自己做菜");
-    assert.equal(recipes.length, 40);
+    assert.equal(recipes.length, 160);
     for (const d of [
       ...recipes,
       { ...blank(), name: "只记名字" },
@@ -74,7 +74,7 @@ async function roundTrip() {
       }
     }
     console.log(
-      "160 built-in servings, draft, multiline custom recipe and avoid families pass",
+      "640 built-in servings, draft, multiline custom recipe and avoid families pass",
     );
   } finally {
     await vite.close();
@@ -108,7 +108,7 @@ export async function upgrade(p) {
     assert.deepEqual(d.prefs.avoid, []);
     assert.deepEqual(d.prefs.customTags, []);
     assert.equal(d.prefs.theme, "warm");
-    assert.equal(d.dishes.length, 64);
+    assert.equal(d.dishes.length, 256);
     assert.ok(d.dishes.every((x) => x.cuisine));
     assert.ok(!d.dishes.some((x) => x.id === "out13"));
     assert.ok(d.dishes.find((x) => x.id === "in0").favorite);
@@ -126,7 +126,7 @@ export async function upgrade(p) {
     );
     assert.equal(d.prefs.kitchenName, "食光小馆");
     assert.ok(d.dishes.every((x) => x.nutrition && x.logs.length === 0));
-    assert.equal(d.collections.length, 3);
+    assert.equal(d.collections.length, 5);
     assert.equal(d.templates.length, 3);
     assert.equal(d.aiConfig.apiKey, "");
   }
@@ -145,11 +145,13 @@ export async function upgrade(p) {
     assert.deepEqual(d.weekPlan, old22.weekPlan);
     assert.deepEqual(d.prefs, { ...old22.prefs, kitchenName: "食光小馆" });
     assert.deepEqual(
-      d.dishes.map(({ nutrition, logs, ...old }) => {
-        assert.ok(nutrition);
-        assert.deepEqual(logs, []);
-        return old;
-      }),
+      d.dishes
+        .slice(0, old22.dishes.length)
+        .map(({ nutrition, logs, ...old }) => {
+          assert.ok(nutrition);
+          assert.deepEqual(logs, []);
+          return old;
+        }),
       old22.dishes,
     );
   };
@@ -179,11 +181,13 @@ export async function upgrade(p) {
     });
     assert.deepEqual(next.weekPlan, {});
     assert.deepEqual(
-      next.dishes.map(({ nutrition, logs, ...old }) => {
-        assert.ok(nutrition);
-        assert.deepEqual(logs, []);
-        return old;
-      }),
+      next.dishes
+        .slice(0, prior.dishes.length)
+        .map(({ nutrition, logs, ...old }) => {
+          assert.ok(nutrition);
+          assert.deepEqual(logs, []);
+          return old;
+        }),
       prior.dishes.map((x) => ({ ...x, blacklisted: false })),
     );
     for (const k of ["menu", "collections", "templates", "history", "shopping"])
@@ -216,6 +220,7 @@ export async function upgrade(p) {
     "legacy localStorage + v1 JSON, private recipe, deleted dish, shopping and history pass",
   );
   const legacy = await data();
+  delete legacy.catalog;
   delete legacy.weekPlan;
   delete legacy.prefs.weightedSlices;
   delete legacy.prefs.wheelSize;
@@ -232,6 +237,7 @@ export async function upgrade(p) {
   };
   const upgraded = {
     ...legacy,
+    catalog: 256,
     weekPlan: {},
     dishes: legacy.dishes.map((d) => ({ ...d, blacklisted: false })),
     prefs: {
@@ -308,6 +314,7 @@ export async function upgrade(p) {
   );
   await close();
   await library();
+  await loadAll();
   for (const name of ["ABC私厨", "宫保鸡丁", "蒜蓉粉丝虾", "清蒸鲈鱼"]) {
     await p
       .locator("article")
@@ -316,11 +323,16 @@ export async function upgrade(p) {
       .first()
       .waitFor();
   }
+  async function loadAll() {
+    while (await p.locator(".library .more-dishes").count())
+      await p.locator(".library .more-dishes").click();
+  }
   assert.equal(
     await p.locator(".avoid-badge").count(),
     (await data()).dishes.length - count,
   );
   await click("隐藏含忌口菜品");
+  await loadAll();
   assert.equal(await p.locator(".tile").count(), count);
   await click("隐藏含忌口菜品");
   await p.evaluate(() => {
@@ -573,6 +585,7 @@ export async function upgrade(p) {
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
   );
   const out = (await data()).dishes.find((d) => d.kind === "外卖·外出");
+  await p.locator(".search input").fill(out.name);
   await click(out.name);
   await click("分享这道菜");
   await click("全选文本");

@@ -41,13 +41,19 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x android/gradlew
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          fi
           if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
             export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/shiguang.keystore"
             trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
             (umask 077; printf %s "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE")
             unset ANDROID_KEYSTORE_BASE64
             variant=release
-            note="正式签名版"
+            note="正式签名版。v2.3 Debug 用户请先在足迹 → 数据管理中导出 JSON，保存到应用外并确认可读取，再卸载旧版、安装新版并导入备份。AI 接口需重新配置。"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::Release signing configuration is incomplete."
+            exit 1
           else
             echo "::warning::Signing secrets incomplete. Building a debug APK."
             unset ANDROID_KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD
@@ -66,7 +72,14 @@ jobs:
           ./android/gradlew -p android --no-daemon -I "$RUNNER_TEMP/central.gradle" "assemble${variant^}"
           cp "android/app/build/outputs/apk/$variant/app-$variant.apk" 食光签-android.apk
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$signer" verify --verbose 食光签-android.apk
+          "$signer" verify --verbose --print-certs 食光签-android.apk | tee "$RUNNER_TEMP/certificate.txt"
+          if [[ "$variant" == release ]]; then
+            grep -Fqi "certificate SHA-256 digest: 76917cf9f9a7be0ae1ba5f85473f55eb7558217e1a12cbf78080769d770b5761" "$RUNNER_TEMP/certificate.txt"
+          fi
+          aapt=$(dirname "$signer")/aapt
+          "$aapt" dump badging 食光签-android.apk > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.shiguang.eatwhat' versionCode='$((20300 + GITHUB_RUN_NUMBER))' versionName='$(node -p 'require("./package.json").version')'" "$RUNNER_TEMP/badging.txt"
+          test "$(unzip -Z1 食光签-android.apk | grep -Ec '^assets/public/assets/(in|out)[0-9]+-.*\.webp$')" -eq 256
           echo "APK_NOTE=$note" >> "$GITHUB_ENV"
           echo "$note" >> "$GITHUB_STEP_SUMMARY"
           sha256sum 食光签-android.apk >> "$GITHUB_STEP_SUMMARY"
@@ -89,5 +102,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "shiguang-android.apk#食光签-android.apk" --clobber
           else
-            gh release create "$TAG" "shiguang-android.apk#食光签-android.apk" --verify-tag --title "食光签 $TAG" --notes "$APK_NOTE"
+            printf '%s\n\n' "$APK_NOTE" > "$RUNNER_TEMP/notes.md"
+            awk '/^## / {if (seen++) exit} seen {print}' CHANGELOG.md >> "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" "shiguang-android.apk#食光签-android.apk" --verify-tag --title "食光签 $TAG" --notes-file "$RUNNER_TEMP/notes.md"
           fi

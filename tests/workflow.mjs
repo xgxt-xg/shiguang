@@ -219,10 +219,14 @@ const run = async (width, height) => {
       await snap(theme + "-home-");
       await click("美食库", nav);
       await layout();
+      assert.equal(await p.locator(".tile").count(), 36);
+      while (await p.locator(".library .more-dishes").count())
+        await p.locator(".library .more-dishes").click();
+      await p.evaluate(() => window.scrollTo(0, 0));
       const images = await p
         .locator(".tile img")
         .evaluateAll((imgs) => imgs.map((i) => i.src));
-      assert.equal(new Set(images).size, 64);
+      assert.equal(new Set(images).size, 256);
       assert.ok(images.every((s) => s.startsWith("data:image/webp;base64,")));
       await snap(theme + "-library-");
       await click("可乐鸡翅");
@@ -340,6 +344,10 @@ const run = async (width, height) => {
       ready.sort(),
     );
     await click("美食 PK");
+    await p
+      .locator(".battle h3")
+      .nth(ready.length - 1)
+      .waitFor();
     assert.deepEqual(
       (await p.locator(".battle h3").allTextContents()).sort(),
       ready,

@@ -484,7 +484,11 @@ function Calendar() {
   );
 }
 function Backup() {
-  const { data, update, ask, toast, go } = useApp();
+  const { data, update, ask, toast, go, blocked } = useApp();
+  const bytes = useMemo(
+    () => (blocked ? 0 : new Blob([JSON.stringify(data)]).size),
+    [data, blocked],
+  );
   function downloadBook() {
     saveText(
       "食光签菜谱书-" + day() + ".md",
@@ -533,12 +537,24 @@ function Backup() {
           ? "数据只存于本机应用。卸载或更换设备前，请导出备份并在系统分享面板中选择接收应用。"
           : "数据只存于当前浏览器。清理缓存、换网址或换设备前，请先导出备份。"}
       </p>
+      {blocked ? (
+        <p className="tip" role="alert">
+          原存档未能读取，已停用示例数据导出和重置。请保留当前应用及浏览器数据，检查存储权限和可用空间后重新打开。仅在确认已有可用备份时导入，导入将覆盖原记录。
+        </p>
+      ) : (
+        <small className={bytes > 3 * 1024 * 1024 ? "tip" : "muted"}>
+          存档大小约 {(bytes / 1024 / 1024).toFixed(2)} MB（含上传的照片）。
+          {bytes > 3 * 1024 * 1024
+            ? "存档较大，建议立即导出 JSON，再整理不需要的照片。"
+            : "可用空间因设备而异，建议定期备份。"}
+        </small>
+      )}
       <div className="chips">
-        <button className="soft" onClick={downloadBook}>
+        <button disabled={blocked} className="soft" onClick={downloadBook}>
           <Download />
           导出 Markdown 菜谱书
         </button>
-        <button className="soft" onClick={download}>
+        <button disabled={blocked} className="soft" onClick={download}>
           <Download />
           导出 JSON
         </button>
@@ -556,6 +572,7 @@ function Backup() {
           />
         </label>
         <button
+          disabled={blocked}
           className="link muted"
           onClick={() =>
             ask(
@@ -572,7 +589,7 @@ function Backup() {
       </div>
       <details>
         <summary className="muted cursor-pointer text-sm">
-          食光签 2.3 · 开源组件与字体许可
+          食光签 2.4 · 开源组件与字体许可
         </summary>
         <pre className="text-xs mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words">
           {notices}

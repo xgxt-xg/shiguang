@@ -8,6 +8,8 @@ import {
   type Ingredient,
   type CookingStep,
 } from "./model";
+import { homeRows } from "./data/home";
+import { takeoutRows } from "./data/takeout";
 export const colors = [
   "#ffdfbe",
   "#ffe7a7",
@@ -65,7 +67,7 @@ const cookbook = `
 皮蛋瘦肉粥|🍵|3|03|4|0|9|大米 100克,皮蛋 2个,猪瘦肉 100克|姜 3片,盐 2克,淀粉 3克|8 米洗净，皮蛋切丁，瘦肉切丝抓入淀粉，姜切丝。;35 米加 1 升水烧沸后小火熬至绵稠，期间搅动锅底。;8 放姜、皮蛋，分散放入肉丝煮熟透，加盐。|用勺背把结团的肉丝轻轻推开。
 香煎鸡胸肉|🍗|0|12|02|4|10|鸡胸肉 250克|黑胡椒 2克,盐 2克,油 8毫升|4 鸡胸肉横切成约一厘米的薄片，拍松后抹盐和黑胡椒。;5 热锅放油，中火煎至底面金黄。;5 翻面加盖焖煎，确认中心完全熟透后切片。|肉片厚度均匀，受热更稳定。
 黄瓜拌木耳|🥒|1|12|023|1|5|黄瓜 1根,鲜木耳 100克|蒜 2瓣,醋 10毫升,生抽 10毫升,辣椒油 3毫升|3 黄瓜拍碎切块，蒜剁末，木耳洗净。;6 木耳下沸水煮熟，捞出沥干放凉。;2 拌入黄瓜、蒜末、醋、生抽和辣椒油。|吃前再拌，黄瓜不容易出水。
-香蕉奶昔|🥛|4|03|04|0|6|香蕉 2根,牛奶 400毫升||2 香蕉去皮切段，放入搅拌杯。;1 加牛奶搅打到细腻，分杯即饮。|熟透的香蕉就很甜，无需额外加糖。
+香蕉奶昔|🥛|4|03|04|0|6|香蕉 2根,牛奶 400毫升|燕麦脆 10克|2 香蕉去皮切段，放入搅拌杯。;1 加牛奶搅打到细腻。;1 分两杯，撒上燕麦脆即饮。|熟透的香蕉就很甜，无需额外加糖。
 柠檬红茶|🍋|4|123|036|3|4|柠檬 1个,红茶 5克|蜂蜜 15克|5 用 500 毫升热水冲泡红茶，再滤去茶叶。;6 茶汤稍凉时放入去籽柠檬片，用勺轻轻按压。;1 加蜂蜜搅匀，分两杯享用。|柠檬去籽能减少苦味。
 牛油果吐司|🥑|3|0|02|0|9|牛油果 1个,吐司 4片,鸡蛋 2个|黑胡椒 1克,盐 1克|4 鸡蛋下不粘锅煎熟，吐司烤至酥脆。;3 牛油果压泥拌盐和黑胡椒，铺上吐司。;1 放上煎蛋，切半装盘。|等吐司散热后再抹果泥。
 红烧肉|🥩|0|12|156|4|22|五花肉 400克|冰糖 18克,生抽 20毫升,老抽 6毫升,黄酒 35毫升,姜 4片|8 五花肉切方块，冷水焯透并沥干。;7 小火煸肉至微黄，倒出多余油脂，放姜片和冰糖炒匀。;55 加黄酒和两种酱油，添热水没过，大火煮沸转小火盖焖。;6 肉块软糯时开盖翻动，收汁至油亮。|选肥瘦相间的带皮五花肉，焖煮时别频繁开盖。
@@ -82,8 +84,8 @@ const cookbook = `
 鲜肉小馄饨|🥟|3|03|4|0|13|馄饨皮 30张,猪肉末 180克,紫菜 5克|生抽 10毫升,葱 1根,姜 2片,香油 4毫升|6 猪肉末加葱姜末、生抽和两勺清水搅至上劲。;12 每张皮放少量肉馅，对折捏紧。;7 水沸下馄饨，轻推防粘，煮至肉馅熟透。;1 碗中放紫菜、香油，加入热汤和馄饨。|包好的馄饨撒少许干粉分开放。
 三文鱼牛油果饭|🍱|3|12|2|0|34|三文鱼 200克,牛油果 1个,米饭 2碗,黄瓜 1根|生抽 10毫升,芝麻 3克,油 5毫升|5 鱼肉去刺切块擦干，牛油果和黄瓜切片。;8 薄油煎鱼块，翻面至中心不透明且熟透。;2 摆在热米饭上，淋生抽撒芝麻。|牛油果最后切，减少氧化。
 番茄肉酱意面|🍝|3|12|15|3|16|意面 180克,牛肉末 150克,番茄 2个,洋葱 0.5个|橄榄油 12毫升,盐 3克,黑胡椒 1克|5 番茄和洋葱切碎，烧开一锅水。;10 加盐煮熟意面，保留半碗面汤。;6 热油炒香洋葱，加入肉末炒散至熟。;8 下番茄煮成浓酱，加面汤和意面翻匀，撒黑胡椒。|酱汁略稀时就可以下面，翻拌会继续变浓。
-莓果酸奶碗|🍓|4|0|02|3|12|酸奶 300克,蓝莓 60克,草莓 6个,燕麦脆 40克||4 水果洗净沥干，草莓切片。;1 酸奶分碗，铺上莓果，最后撒燕麦脆。|喜欢清爽口感可用无糖酸奶。
-杨枝甘露|🥭|4|23|6|3|15|芒果 2个,西柚 0.5个,西米 40克,椰奶 240毫升||20 沸水下小西米，搅拌煮到只剩小白芯。;10 关火焖至透明，凉开水冲洗沥干。;5 芒果切丁，一半与椰奶打成泥，西柚剥出果肉。;2 西米分杯，倒入芒果椰奶，铺余下的芒果和西柚。|西米不必提前浸泡，按包装调整焖煮时间。
+莓果酸奶碗|🍓|4|0|02|3|12|酸奶 300克,蓝莓 60克,草莓 6个|燕麦脆 40克|4 水果洗净沥干，草莓切片。;1 酸奶分碗，用勺背抹平。;1 铺上莓果，最后撒燕麦脆。|喜欢清爽口感可用无糖酸奶。
+杨枝甘露|🥭|4|23|6|3|15|芒果 2个,西米 40克,椰奶 240毫升|西柚 0.5个|20 沸水下小西米，搅拌煮到只剩小白芯。;10 关火焖至透明，凉开水冲洗沥干。;5 芒果切丁，一半与椰奶打成泥，西柚剥出果肉。;2 西米分杯，倒入芒果椰奶，铺余下的芒果和西柚。|西米不必提前浸泡，按包装调整焖煮时间。
 `;
 const out = `
 麻辣烫|🍢|0|123|16|12|25|选蔬菜、豆皮和牛肉，微辣少油，汤底分装，响铃卷单放。
@@ -114,7 +116,7 @@ const out = `
 const read = (text: string, extra: boolean): Ingredient[] =>
   text
     ? text.split(",").map((row) => {
-        const [, name, amount, unit] = row.match(/^(.+) ([\d.]+)(.+)$/)!;
+        const [, name, amount, unit] = row.match(/^(.+) (\d+(?:\.\d+)?)([^\d.]+)$/)!;
         return { name, amount: +amount, unit, extra };
       })
     : [];
@@ -141,13 +143,17 @@ export function inferNutrition(d: Dish): Nutrition {
   if (/高蛋白|鸡胸|虾仁|鱼排|牛排|鸡蛋|牛腩/.test(text)) return "高蛋白";
   return "均衡适中";
 }
-function parse(raw: string, outside: boolean): Dish[] {
+function parse(raw: string, outside: boolean, extended = false): Dish[] {
   return raw
     .trim()
     .split("\n")
     .map((row, i) => {
-      const [name, emoji, category, t, s, f, price, a, b, c, note] =
-        row.split("|");
+      const parts = row.split("|");
+      const id = extended ? parts.shift()! : (outside ? "out" : "in") + i;
+      const [cuisine, nutrition] = extended
+        ? parts.splice(3, 2).map(Number)
+        : [culinary[+outside][i], profiles[+outside][i]];
+      const [name, emoji, category, t, s, f, price, a, b, c, note] = parts;
       const steps: CookingStep[] = outside
         ? []
         : c.split(";").map((r) => ({
@@ -157,14 +163,14 @@ function parse(raw: string, outside: boolean): Dish[] {
       const minutes = steps.reduce((sum, x) => sum + x.minutes, 0);
       return {
         ...blank(),
-        id: (outside ? "out" : "in") + i,
+        id,
         name,
         emoji,
         color: colors[i % colors.length],
         kind: outside ? "外卖·外出" : "自己做菜",
         category: categories[+category],
-        nutrition: nutritionTypes[profiles[+outside][i]],
-        cuisine: cuisines[culinary[+outside][i]],
+        nutrition: nutritionTypes[nutrition],
+        cuisine: cuisines[cuisine],
         tags: [t, s, f].flatMap((v, j) => [...v].map((x) => tags[j][+x])),
         price: +price,
         ingredients: outside ? [] : [...read(a, false), ...read(b, true)],
@@ -198,4 +204,9 @@ export function isRemix(d: Dish, base?: Dish) {
     ]);
   return !!base && content(d) !== content(base);
 }
-export const seed = [...parse(cookbook, false), ...parse(out, true)];
+export const seed = [
+  ...parse(cookbook, false),
+  ...parse(out, true),
+  ...parse(homeRows, false, true),
+  ...parse(takeoutRows, true, true),
+];
