@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>食光签 v2.3 · 四季餐桌</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:#faf9f6;color:#241e19}
+header{position:sticky;top:0;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 4vw;border-bottom:1px solid #d7d1c7;background:#faf9f6f7}
+h1{margin:0;font-size:22px}nav,div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}a{color:inherit;text-decoration:none;font-size:14px}
+button{background:transparent;border:0;font:inherit;padding:8px 15px;cursor:pointer;border-radius:8px}
+button[aria-pressed=true]{background:#382e26;color:white}
+section{background:var(--b);color:var(--c);padding:3vw 5vw 5vw;scroll-margin-top:75px}
+h2{font:600 28px "Songti SC",SimSun,serif;letter-spacing:4px}
+article{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:2vw;max-width:1680px}
+img{display:block;width:100%;border:1px solid #8884;box-shadow:0 8px 22px #48200512;border-radius:9px}
+@media(max-width:760px){article{display:flex;flex-direction:column-reverse;align-items:center;gap:20px}img{max-width:93vw}section{padding-bottom:50px;scroll-margin-top:150px}header{gap:8px}}
+</style>
+<header><h1>食光签 <small>v2.3</small></h1><nav><a href="#warm">暖阳厨房</a><a href="#editorial">极简杂志</a><a href="#matcha">抹茶日和</a><a href="#night">深夜食堂</a><a href="./新版体验.html">新版功能 ↗</a></nav><div><button data-page="home" aria-pressed="true">转盘</button><button data-page="library">美食库</button><button data-page="details">菜谱详情</button></div></header>
+<section id="warm" style="--b:#fff4e4;--c:#ac4113"><h2>暖阳厨房</h2><article><a href="warm-home-1366.png"><img src="warm-home-1366.png" data-width="1366" alt="暖阳厨房 1366 像素视口"></a><a href="warm-home-390.png"><img src="warm-home-390.png" data-width="390" alt="暖阳厨房 390 像素视口"></a></article></section>
+<section id="editorial" style="--b:#faf9f6;--c:#1c1917"><h2>极简杂志</h2><article><a href="editorial-home-1366.png"><img src="editorial-home-1366.png" data-width="1366" alt="极简杂志 1366 像素视口"></a><a href="editorial-home-390.png"><img src="editorial-home-390.png" data-width="390" alt="极简杂志 390 像素视口"></a></article></section>
+<section id="matcha" style="--b:#edf4eb;--c:#2f5d46"><h2>抹茶日和</h2><article><a href="matcha-home-1366.png"><img src="matcha-home-1366.png" data-width="1366" alt="抹茶日和 1366 像素视口"></a><a href="matcha-home-390.png"><img src="matcha-home-390.png" data-width="390" alt="抹茶日和 390 像素视口"></a></article></section>
+<section id="night" style="--b:#221d1a;--c:#ffd2a4"><h2>深夜食堂</h2><article><a href="night-home-1366.png"><img src="night-home-1366.png" data-width="1366" alt="深夜食堂 1366 像素视口"></a><a href="night-home-390.png"><img src="night-home-390.png" data-width="390" alt="深夜食堂 390 像素视口"></a></article></section>
+<script>for(const b of document.querySelectorAll('button'))b.onclick=()=>{document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const i of document.images){i.parentElement.href=i.src=i.closest('section').id+'-'+b.dataset.page+'-'+i.dataset.width+'.png'}}</script></html>
