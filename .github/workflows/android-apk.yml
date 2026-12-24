@@ -27,6 +27,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
       - run: npm ci
       - run: npm run build:web
       - run: npx cap sync android
@@ -53,7 +54,16 @@ jobs:
             variant=debug
             note="Debug 测试版。签名可能随构建变化，更新前请先导出 JSON 备份。"
           fi
-          ./android/gradlew -p android --no-daemon "assemble${variant^}"
+          # Shared runners can hit Maven Central's rate limit. Include plugin buildscript repositories.
+          cat > "$RUNNER_TEMP/central.gradle" <<'GRADLE'
+          beforeProject { project ->
+              [project.buildscript.repositories, project.repositories].each { repos ->
+                  repos.google()
+                  repos.maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+              }
+          }
+          GRADLE
+          ./android/gradlew -p android --no-daemon -I "$RUNNER_TEMP/central.gradle" "assemble${variant^}"
           cp "android/app/build/outputs/apk/$variant/app-$variant.apk" 食光签-android.apk
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --verbose 食光签-android.apk
