@@ -109,7 +109,10 @@ export async function experience(p) {
   await modal.getByLabel("小馆名").fill("橘子巷小馆");
   await modal.getByLabel("食客称呼").fill("阿桔");
   await modal.getByLabel("掌勺称呼").fill("小满");
-  await modal.getByLabel("结算方式").selectOption("今晚免洗碗券");
+  await modal.getByRole("button", { name: "结算方式" }).click();
+  await modal
+    .locator('.select-tray [role="option"][data-value="今晚免洗碗券"]')
+    .click();
   await modal.getByLabel("食客许愿").fill("多一点番茄汁，留着拌饭。");
   await click("生成小票");
   assert.equal(
@@ -263,7 +266,10 @@ export async function experience(p) {
     );
   await click("识别并编辑");
   assert.equal(await modal.getByLabel("菜品名称").inputValue(), "香菇滑鸡");
-  await modal.getByLabel("营养倾向").selectOption("高蛋白");
+  await modal.getByRole("button", { name: "营养倾向" }).click();
+  await modal
+    .locator('.select-tray [role="option"][data-value="高蛋白"]')
+    .click();
   await click("保存菜品");
   await close();
   const parsed = (await ds()).dishes[0];
@@ -275,11 +281,15 @@ export async function experience(p) {
     parsed.ingredients.map((i) => i.name),
     ["鸡胸肉", "香菇", "盐"],
   );
-  await p.getByLabel("营养倾向").selectOption("高蛋白");
+  await p.getByRole("button", { name: "营养倾向" }).click();
+  await p.locator('.select-tray [role="option"][data-value="高蛋白"]').click();
   await btn("香菇滑鸡").waitFor();
   await click("选吃啥", nav);
   await click(/场景筛选/);
-  await modal.getByLabel("营养倾向").selectOption("轻卡低脂");
+  await modal.getByRole("button", { name: "营养倾向" }).click();
+  await modal
+    .locator('.select-tray [role="option"][data-value="轻卡低脂"]')
+    .click();
   await click(/查看 .* 道候选/);
   const pool = await p
     .locator(".disc [data-name]")
@@ -293,7 +303,7 @@ export async function experience(p) {
   await lists();
   await click("本周计划");
   await click("一键智能排一周");
-  await modal.getByLabel("健康倾向").selectOption("轻卡低脂优先");
+  await click("轻卡低脂优先", modal);
   await click("生成本周计划");
   const plan = (await ds()).weekPlan;
   assert.equal(
@@ -327,13 +337,11 @@ export async function experience(p) {
   const raw = await readFile(await backup.path(), "utf8");
   assert.ok(!raw.includes("private-key"));
   const before = await ds();
-  await p
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "latest.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(raw),
-    });
+  await p.locator("input[type=file]").setInputFiles({
+    name: "latest.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(raw),
+  });
   await click("导入恢复");
   assert.deepEqual(await ds(), before);
   await click("番茄炒蛋");

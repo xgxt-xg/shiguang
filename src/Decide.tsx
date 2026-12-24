@@ -38,6 +38,7 @@ import { Collections } from "./Collections";
 import { foodNames } from "./Pantry";
 import { choose, filter, matchAvoid, remaining } from "./store";
 import { CopyOrder, useApp, Food, Kind, Modal, Picks, Empty } from "./ui";
+import { SelectButton, SelectTray, useDismiss } from "./Select";
 import { Poster } from "./Poster";
 import { Avoid } from "./Preferences";
 import { Slots, Cards, Battle } from "./Games";
@@ -460,6 +461,28 @@ function Filters({
 }) {
   const { data } = useApp();
   const patch = (p: Partial<Filter>) => set({ ...f, ...p });
+  const [openKey, setOpenKey] = useState<
+    "" | "collection" | "cuisine" | "nutrition"
+  >("");
+  const pickBox = useRef<HTMLDivElement>(null);
+  useDismiss(!!openKey, pickBox, () => setOpenKey(""));
+  const collectionOpts = [
+    { value: "", label: "从指定分组抽" },
+    ...data.collections.map((c) => ({
+      value: c.id,
+      label: `${c.emoji} ${c.name}`,
+    })),
+  ];
+  const cuisineOpts = [
+    { value: "", label: "全部菜系" },
+    ...cuisines.map((c) => ({ value: c, label: c })),
+  ];
+  const nutritionOpts = [
+    { value: "", label: "全部营养倾向" },
+    ...nutritionTypes.map((n) => ({ value: n, label: n })),
+  ];
+  const toggleKey = (k: "collection" | "cuisine" | "nutrition") =>
+    setOpenKey((cur) => (cur === k ? "" : k));
   return (
     <div className="filters">
       <div className="between">
@@ -488,45 +511,66 @@ function Filters({
           </>,
         ]}
       />
-      <div className="filter-pair">
-        <select
-          aria-label="从指定分组抽"
-          value={f.collection}
-          onChange={(e) => patch({ collection: e.target.value })}
-        >
-          <option value="">从指定分组抽</option>
-          {data.collections.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.emoji} {c.name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="菜系"
-          value={f.cuisine}
-          onChange={(e) =>
-            patch({ cuisine: e.target.value as Filter["cuisine"] })
-          }
-        >
-          <option value="">全部菜系</option>
-          {cuisines.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+      <div ref={pickBox} className="filter-selects">
+        <div className="filter-pair">
+          <SelectButton
+            label="从指定分组抽"
+            value={f.collection}
+            options={collectionOpts}
+            open={openKey === "collection"}
+            active={!!f.collection}
+            onToggle={() => toggleKey("collection")}
+          />
+          <SelectButton
+            label="菜系"
+            value={f.cuisine}
+            options={cuisineOpts}
+            open={openKey === "cuisine"}
+            active={!!f.cuisine}
+            onToggle={() => toggleKey("cuisine")}
+          />
+        </div>
+        <SelectButton
+          label="营养倾向"
+          className="nutrition-select"
+          value={f.nutrition}
+          options={nutritionOpts}
+          open={openKey === "nutrition"}
+          active={!!f.nutrition}
+          onToggle={() => toggleKey("nutrition")}
+        />
+        {openKey === "collection" && (
+          <SelectTray
+            label="从指定分组抽"
+            value={f.collection}
+            options={collectionOpts}
+            onChange={(collection) => patch({ collection })}
+            onClose={() => setOpenKey("")}
+          />
+        )}
+        {openKey === "cuisine" && (
+          <SelectTray
+            label="菜系"
+            value={f.cuisine}
+            options={cuisineOpts}
+            onChange={(cuisine) =>
+              patch({ cuisine: cuisine as Filter["cuisine"] })
+            }
+            onClose={() => setOpenKey("")}
+          />
+        )}
+        {openKey === "nutrition" && (
+          <SelectTray
+            label="营养倾向"
+            value={f.nutrition}
+            options={nutritionOpts}
+            onChange={(nutrition) =>
+              patch({ nutrition: nutrition as Filter["nutrition"] })
+            }
+            onClose={() => setOpenKey("")}
+          />
+        )}
       </div>
-      <select
-        aria-label="营养倾向"
-        className="nutrition-select"
-        value={f.nutrition}
-        onChange={(e) =>
-          patch({ nutrition: e.target.value as Filter["nutrition"] })
-        }
-      >
-        <option value="">全部营养倾向</option>
-        {nutritionTypes.map((n) => (
-          <option key={n}>{n}</option>
-        ))}
-      </select>
       {[...tags, data.prefs.customTags].map(
         (group, j) =>
           group.length > 0 && (

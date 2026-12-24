@@ -37,6 +37,7 @@ import {
 } from "./model";
 import { inferNutrition, seed, colors, isRemix } from "./seed";
 import { CopyOrder, Modal, Food, Kind, Fav, Tick, Picks, useApp } from "./ui";
+import { Select, SelectButton, SelectTray, useDismiss } from "./Select";
 import { useScreenLock } from "./useScreenLock";
 import { Commands, Practice, CheckIn, compress } from "./Practice";
 function ReadStep({
@@ -493,8 +494,35 @@ export function Editor({ dish, exit }: { dish: Dish; exit: () => void }) {
   const { data, ask, update, toast, close, view } = useApp();
   const original = seed.find((x) => x.id === dish.id);
   const [d, set] = useState(dish),
-    [loading, busy] = useState(false);
+    [loading, busy] = useState(false),
+    [openField, setOpenField] = useState<
+      "" | "category" | "weight" | "serves" | "difficulty"
+    >("");
   const form = useRef<HTMLDivElement>(null);
+  const metaRow = useRef<HTMLDivElement>(null);
+  const cookRow = useRef<HTMLDivElement>(null);
+  useDismiss(openField === "category" || openField === "weight", metaRow, () =>
+    setOpenField(""),
+  );
+  useDismiss(
+    openField === "serves" || openField === "difficulty",
+    cookRow,
+    () => setOpenField(""),
+  );
+  const catOpts = categories.map((x) => ({ value: x, label: x }));
+  const weightOpts = [
+    { value: 0.5 as Dish["weight"], label: "偶尔 0.5×" },
+    { value: 1 as Dish["weight"], label: "普通" },
+    { value: 2 as Dish["weight"], label: "超想吃 2×" },
+  ];
+  const nutritionOpts = nutritionTypes.map((n) => ({ value: n, label: n }));
+  const cuisineOpts = cuisines.map((c) => ({ value: c, label: c }));
+  const servesOpts = [1, 2, 3, 4].map((x) => ({ value: x, label: x + " 人" }));
+  const diffOpts: { value: Dish["difficulty"]; label: string }[] = [
+    { value: "简单", label: "简单" },
+    { value: "进阶", label: "进阶" },
+    { value: "挑战", label: "挑战" },
+  ];
   const change = (v: Partial<Dish>) => set((prev) => ({ ...prev, ...v }));
   const changePart = (i: number, p: Partial<Ingredient>) =>
     change({
@@ -644,12 +672,21 @@ export function Editor({ dish, exit }: { dish: Dish; exit: () => void }) {
               onClick={() => change({ color })}
             />
           ))}
-          <input
-            type="color"
-            aria-label="自定义颜色"
-            value={d.color}
-            onChange={(e) => change({ color: e.target.value })}
-          />
+          <label
+            className={
+              "swatch swatch-custom" +
+              (!colors.includes(d.color) ? " selected" : "")
+            }
+            style={{ background: d.color }}
+            title="自定义颜色"
+          >
+            <input
+              type="color"
+              aria-label="自定义颜色"
+              value={d.color}
+              onChange={(e) => change({ color: e.target.value })}
+            />
+          </label>
           <label className="link">
             上传本地照片
             <input
@@ -666,70 +703,80 @@ export function Editor({ dish, exit }: { dish: Dish; exit: () => void }) {
           )}
         </div>
         <Gallery d={d} pick={(cover) => change({ image: "", cover })} />
-        <div className="fields">
-          <label>
-            菜品分类
-            <select
+        <div ref={metaRow} className="stack">
+          <div className="fields">
+            <div className="field">
+              <span className="field-label">菜品分类</span>
+              <SelectButton
+                label="菜品分类"
+                value={d.category}
+                options={catOpts}
+                open={openField === "category"}
+                onToggle={() =>
+                  setOpenField((cur) => (cur === "category" ? "" : "category"))
+                }
+              />
+            </div>
+            <label>
+              人均价（元）
+              <input
+                type="number"
+                min="0"
+                value={d.price || ""}
+                placeholder="0"
+                onChange={(e) => change({ price: +e.target.value })}
+              />
+            </label>
+            <div className="field">
+              <span className="field-label">心动权重</span>
+              <SelectButton
+                label="心动权重"
+                value={d.weight}
+                options={weightOpts}
+                open={openField === "weight"}
+                onToggle={() =>
+                  setOpenField((cur) => (cur === "weight" ? "" : "weight"))
+                }
+              />
+            </div>
+          </div>
+          {openField === "category" && (
+            <SelectTray
+              label="菜品分类"
               value={d.category}
-              onChange={(e) =>
-                change({ category: e.target.value as Dish["category"] })
-              }
-            >
-              {categories.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            人均价（元）
-            <input
-              type="number"
-              min="0"
-              value={d.price || ""}
-              placeholder="0"
-              onChange={(e) => change({ price: +e.target.value })}
+              options={catOpts}
+              onChange={(category) => change({ category })}
+              onClose={() => setOpenField("")}
             />
-          </label>
-          <label>
-            心动权重
-            <select
+          )}
+          {openField === "weight" && (
+            <SelectTray
+              label="心动权重"
               value={d.weight}
-              onChange={(e) =>
-                change({ weight: +e.target.value as Dish["weight"] })
-              }
-            >
-              <option value="0.5">偶尔 0.5×</option>
-              <option value="1">普通</option>
-              <option value="2">超想吃 2×</option>
-            </select>
-          </label>
+              options={weightOpts}
+              onChange={(weight) => change({ weight })}
+              onClose={() => setOpenField("")}
+            />
+          )}
         </div>
-        <label>
-          营养倾向
-          <select
+        <div className="field">
+          <span className="field-label">营养倾向</span>
+          <Select
+            label="营养倾向"
             value={d.nutrition ?? inferNutrition(d)}
-            onChange={(e) =>
-              change({ nutrition: e.target.value as Dish["nutrition"] })
-            }
-          >
-            {nutritionTypes.map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          菜系
-          <select
+            options={nutritionOpts}
+            onChange={(nutrition) => change({ nutrition })}
+          />
+        </div>
+        <div className="field">
+          <span className="field-label">菜系</span>
+          <Select
+            label="菜系"
             value={d.cuisine}
-            onChange={(e) =>
-              change({ cuisine: e.target.value as Dish["cuisine"] })
-            }
-          >
-            {cuisines.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
+            options={cuisineOpts}
+            onChange={(cuisine) => change({ cuisine })}
+          />
+        </div>
         <div className="chips">
           {[...tags.flat(), ...data.prefs.customTags].map((x) => (
             <button
@@ -746,41 +793,63 @@ export function Editor({ dish, exit }: { dish: Dish; exit: () => void }) {
         />
         {home(d) ? (
           <>
-            <div className="fields">
-              <label>
-                默认人数
-                <select
+            <div ref={cookRow} className="stack">
+              <div className="fields">
+                <div className="field">
+                  <span className="field-label">默认人数</span>
+                  <SelectButton
+                    label="默认人数"
+                    value={d.serves}
+                    options={servesOpts}
+                    open={openField === "serves"}
+                    onToggle={() =>
+                      setOpenField((cur) => (cur === "serves" ? "" : "serves"))
+                    }
+                  />
+                </div>
+                <label>
+                  耗时（分）
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="待补充"
+                    value={d.minutes || ""}
+                    onChange={(e) => change({ minutes: +e.target.value })}
+                  />
+                </label>
+                <div className="field">
+                  <span className="field-label">难度</span>
+                  <SelectButton
+                    label="难度"
+                    value={d.difficulty}
+                    options={diffOpts}
+                    open={openField === "difficulty"}
+                    onToggle={() =>
+                      setOpenField((cur) =>
+                        cur === "difficulty" ? "" : "difficulty",
+                      )
+                    }
+                  />
+                </div>
+              </div>
+              {openField === "serves" && (
+                <SelectTray
+                  label="默认人数"
                   value={d.serves}
-                  onChange={(e) => change({ serves: +e.target.value })}
-                >
-                  {[1, 2, 3, 4].map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                耗时（分）
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="待补充"
-                  value={d.minutes || ""}
-                  onChange={(e) => change({ minutes: +e.target.value })}
+                  options={servesOpts}
+                  onChange={(serves) => change({ serves })}
+                  onClose={() => setOpenField("")}
                 />
-              </label>
-              <label>
-                难度
-                <select
+              )}
+              {openField === "difficulty" && (
+                <SelectTray
+                  label="难度"
                   value={d.difficulty}
-                  onChange={(e) =>
-                    change({ difficulty: e.target.value as Dish["difficulty"] })
-                  }
-                >
-                  <option>简单</option>
-                  <option>进阶</option>
-                  <option>挑战</option>
-                </select>
-              </label>
+                  options={diffOpts}
+                  onChange={(difficulty) => change({ difficulty })}
+                  onClose={() => setOpenField("")}
+                />
+              )}
             </div>
             {[false, true].map((extra) => (
               <div key={+extra}>

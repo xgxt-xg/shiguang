@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ImageDown, Download } from "lucide-react";
 import { type Dish, home, duration, day, fortune, fmt } from "./model";
 import { Modal, useApp } from "./ui";
+import { Select } from "./Select";
 import chef from "./chef.png";
 import { photo, localPhoto } from "./Photos";
 
@@ -720,14 +721,15 @@ export function Receipt({ rows }: { rows: OrderRow[] }) {
                   />
                 </label>
               </div>
-              <label>
-                结算方式
-                <select value={method} onChange={(e) => pay(e.target.value)}>
-                  {payments.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
+              <div className="field">
+                <span className="field-label">结算方式</span>
+                <Select
+                  label="结算方式"
+                  value={method}
+                  options={payments.map((s) => ({ value: s, label: s }))}
+                  onChange={pay}
+                />
+              </div>
               {method === payments[5] && (
                 <input
                   placeholder="自定义结算方式"

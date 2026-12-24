@@ -184,7 +184,7 @@ const run = async (width, height) => {
           ".menu-button",
           ".soft",
           ".filters .chip",
-          ".filters select",
+          ".filters .select-trigger",
         ].map((sel) => {
           const node = document.querySelector(sel);
           let bg = node;

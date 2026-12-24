@@ -30,6 +30,7 @@ import {
   type MealLog,
 } from "./model";
 import { useApp, Food, Picks, Empty, Tick, Modal } from "./ui";
+import { Stepper } from "./Select";
 import { Planner } from "./Planner";
 import { Templates } from "./Collections";
 import { ThemePicker } from "./Theme";
@@ -155,20 +156,12 @@ function Today() {
                   <b>{d.name}</b>
                 </button>
                 <div className="row">
-                  <select
-                    aria-label={d.name + "份量"}
+                  <Stepper
+                    label={d.name + "份量"}
                     value={count}
-                    onChange={(e) => mutate(id, +e.target.value)}
-                  >
-                    {Array.from(
-                      { length: Math.max(4, Math.min(count, 8)) },
-                      (_, i) => i + 1,
-                    ).map((n) => (
-                      <option key={n} value={n}>
-                        {n}人份
-                      </option>
-                    ))}
-                  </select>
+                    max={Math.max(4, Math.min(count, 8))}
+                    onChange={(n) => mutate(id, n)}
+                  />
                   <button aria-label="移出菜单" onClick={() => mutate(id, 0)}>
                     <X size={17} />
                   </button>
@@ -663,7 +656,7 @@ function Backup() {
       </div>
       <details>
         <summary className="muted cursor-pointer text-sm">
-          食光签 2.4 · 开源组件与字体许可
+          食光签 2.4.1 · 开源组件与字体许可
         </summary>
         <pre className="text-xs mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words">
           {notices}

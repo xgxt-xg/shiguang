@@ -58,7 +58,8 @@ try {
   await dialog.getByLabel("常点店铺").fill("小熊餐厅");
   await dialog.getByLabel("推荐搭配").fill("双倍芝士");
   await click("5星", dialog);
-  await dialog.getByLabel("心动权重").selectOption("2");
+  await dialog.getByRole("button", { name: "心动权重" }).click();
+  await dialog.locator('.select-tray [role="option"][data-value="2"]').click();
   await dialog.locator("input[type=file]").setInputFiles("src/chef.png");
   await see("移除");
   await click("保存菜品");

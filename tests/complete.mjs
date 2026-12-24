@@ -78,12 +78,17 @@ export async function complete(p) {
     }),
   );
   await click(/上班族/, bar);
-  const select = p.locator(".desktop-filter").getByLabel("从指定分组抽");
-  assert.equal(await select.inputValue(), "work");
-  await select.selectOption("fast");
+  const select = p
+    .locator(".desktop-filter")
+    .getByRole("button", { name: "从指定分组抽" });
+  assert.equal(await select.getAttribute("data-value"), "work");
+  await select.click();
+  await p
+    .locator('.desktop-filter .select-tray [role="option"][data-value="fast"]')
+    .click();
   assert.equal(await btn(/15分钟/, bar).getAttribute("aria-pressed"), "true");
   await click(/15分钟/, bar);
-  assert.equal(await select.inputValue(), "");
+  assert.equal(await select.getAttribute("data-value"), "");
   await click("新建/管理", bar);
   await click("新建分组");
   await modal.getByLabel("分组名称").fill("今天两道菜");
@@ -171,7 +176,7 @@ export async function complete(p) {
   await click("保存并选中");
   const group = (await ds()).collections[0];
   assert.deepEqual(group.dishIds, ["in0", "in1"]);
-  assert.equal(await select.inputValue(), group.id);
+  assert.equal(await select.getAttribute("data-value"), group.id);
   await click("自选盘面");
   await temp();
   await click(/确认上盘/);
@@ -267,14 +272,15 @@ export async function complete(p) {
     await click("添加" + day + "午餐");
     await click("番茄炒蛋", modal);
   }
-  await p.getByLabel("周四午餐番茄炒蛋份量").selectOption("3");
+  await p.getByRole("button", { name: "增加周四午餐番茄炒蛋份量" }).click();
   await click("汇总整周食材到买菜清单");
   assert.equal(
     (await ds()).shopping.find((i) => i.name === "番茄").sources.in7.amount,
     5,
   );
   await click("本周计划");
-  await p.getByLabel("载入哪一天").selectOption("3");
+  await p.getByRole("button", { name: "载入哪一天" }).click();
+  await p.locator('.select-tray [role="option"][data-value="3"]').click();
   await click("载入今日菜单");
   assert.deepEqual((await ds()).menu, [{ id: "in7", count: 3 }]);
   await click("全部确认开吃");

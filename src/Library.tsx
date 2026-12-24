@@ -1,7 +1,7 @@
 import { Paged } from "./Paged";
 import { Batch } from "./Batch";
 import { ListChecks } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Plus,
   Search,
@@ -20,6 +20,7 @@ import {
   tags,
 } from "./model";
 import { useApp, Fav, Tick, Kind, Picks, Empty } from "./ui";
+import { SelectButton, SelectTray, useDismiss } from "./Select";
 import { Photo } from "./Photos";
 import { Collections } from "./Collections";
 import { Assistant } from "./Assistant";
@@ -69,7 +70,42 @@ export default function Library({
     [group, groupBy] = useState(""),
     [sel, tag] = useState(""),
     [sort, order] = useState("常吃次数"),
-    [input, write] = useState("");
+    [input, write] = useState(""),
+    [openKey, setOpenKey] = useState("");
+  const barBox = useRef<HTMLDivElement>(null);
+  useDismiss(!!openKey, barBox, () => setOpenKey(""));
+  const toggleFilter = (k: string) => setOpenKey((cur) => (cur === k ? "" : k));
+  const kindOpts = ["全部", "自己做菜", "外卖·外出"].map((x) => ({
+    value: x,
+    label: x,
+  }));
+  const cuisineOpts = [
+    { value: "", label: "全部菜系" },
+    ...cuisines.map((x) => ({ value: x, label: x })),
+  ];
+  const nutritionOpts = [
+    { value: "", label: "全部营养倾向" },
+    ...nutritionTypes.map((x) => ({ value: x, label: x })),
+  ];
+  const groupOpts = [
+    { value: "", label: "全部分组" },
+    ...data.collections.map((c) => ({ value: c.id, label: c.name })),
+  ];
+  const catOpts = [
+    { value: "", label: "全部分类" },
+    ...categories.map((x) => ({ value: x, label: x })),
+  ];
+  const tagOpts = [
+    { value: "", label: "全部标签" },
+    ...[...tags.flat(), ...data.prefs.customTags].map((x) => ({
+      value: x,
+      label: x,
+    })),
+  ];
+  const sortOpts = ["常吃次数", "耗时最短", "收藏优先"].map((x) => ({
+    value: x,
+    label: x,
+  }));
   const fridge = page === "冰箱找菜",
     pantry = data.prefs.pantry;
   const counts = new Map<string, number>();
@@ -226,7 +262,7 @@ export default function Library({
             </p>
           </>
         )}
-        <div className="search-bar">
+        <div ref={barBox} className="search-bar">
           <label className="search">
             <Search />
             <input
@@ -237,77 +273,126 @@ export default function Library({
             />
           </label>
           {!fridge && (
-            <select
-              aria-label="类型"
+            <SelectButton
+              label="类型"
               value={kind}
-              onChange={(e) => type(e.target.value)}
-            >
-              <option>全部</option>
-              <option>自己做菜</option>
-              <option>外卖·外出</option>
-            </select>
+              options={kindOpts}
+              open={openKey === "kind"}
+              active={kind !== "全部"}
+              onToggle={() => toggleFilter("kind")}
+            />
           )}
-          <select
-            aria-label="菜系"
+          <SelectButton
+            label="菜系"
             value={cuisine}
-            onChange={(e) => flavor(e.target.value)}
-          >
-            <option value="">全部菜系</option>
-            {cuisines.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-          <select
-            aria-label="营养倾向"
+            options={cuisineOpts}
+            open={openKey === "cuisine"}
+            active={!!cuisine}
+            onToggle={() => toggleFilter("cuisine")}
+          />
+          <SelectButton
+            label="营养倾向"
             value={nutrition}
-            onChange={(e) => nourish(e.target.value)}
-          >
-            <option value="">全部营养倾向</option>
-            {nutritionTypes.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-          <select
-            aria-label="分组"
+            options={nutritionOpts}
+            open={openKey === "nutrition"}
+            active={!!nutrition}
+            onToggle={() => toggleFilter("nutrition")}
+          />
+          <SelectButton
+            label="分组"
             value={group}
-            onChange={(e) => groupBy(e.target.value)}
-          >
-            <option value="">全部分组</option>
-            {data.collections.map((c) => (
-              <option value={c.id} key={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="分类"
+            options={groupOpts}
+            open={openKey === "group"}
+            active={!!group}
+            onToggle={() => toggleFilter("group")}
+          />
+          <SelectButton
+            label="分类"
             value={cat}
-            onChange={(e) => category(e.target.value)}
-          >
-            <option value="">全部分类</option>
-            {categories.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-          <select
-            aria-label="场景"
+            options={catOpts}
+            open={openKey === "cat"}
+            active={!!cat}
+            onToggle={() => toggleFilter("cat")}
+          />
+          <SelectButton
+            label="场景"
             value={sel}
-            onChange={(e) => tag(e.target.value)}
-          >
-            <option value="">全部标签</option>
-            {[...tags.flat(), ...data.prefs.customTags].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-          <select
-            aria-label="排序"
+            options={tagOpts}
+            open={openKey === "sel"}
+            active={!!sel}
+            onToggle={() => toggleFilter("sel")}
+          />
+          <SelectButton
+            label="排序"
             value={sort}
-            onChange={(e) => order(e.target.value)}
-          >
-            {["常吃次数", "耗时最短", "收藏优先"].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
+            options={sortOpts}
+            open={openKey === "sort"}
+            active={sort !== "常吃次数"}
+            onToggle={() => toggleFilter("sort")}
+          />
+          {openKey === "kind" && !fridge && (
+            <SelectTray
+              label="类型"
+              value={kind}
+              options={kindOpts}
+              onChange={type}
+              onClose={() => setOpenKey("")}
+            />
+          )}
+          {openKey === "cuisine" && (
+            <SelectTray
+              label="菜系"
+              value={cuisine}
+              options={cuisineOpts}
+              onChange={flavor}
+              onClose={() => setOpenKey("")}
+            />
+          )}
+          {openKey === "nutrition" && (
+            <SelectTray
+              label="营养倾向"
+              value={nutrition}
+              options={nutritionOpts}
+              onChange={nourish}
+              onClose={() => setOpenKey("")}
+            />
+          )}
+          {openKey === "group" && (
+            <SelectTray
+              label="分组"
+              value={group}
+              options={groupOpts}
+              onChange={groupBy}
+              onClose={() => setOpenKey("")}
+            />
+          )}
+          {openKey === "cat" && (
+            <SelectTray
+              label="分类"
+              value={cat}
+              options={catOpts}
+              onChange={category}
+              onClose={() => setOpenKey("")}
+            />
+          )}
+          {openKey === "sel" && (
+            <SelectTray
+              label="场景"
+              value={sel}
+              options={tagOpts}
+              onChange={tag}
+              onClose={() => setOpenKey("")}
+            />
+          )}
+          {openKey === "sort" && (
+            <SelectTray
+              label="排序"
+              value={sort}
+              options={sortOpts}
+              onChange={order}
+              onClose={() => setOpenKey("")}
+            />
+          )}
         </div>
         {(!!data.prefs.avoid.length ||
           data.dishes.some((d) => d.blacklisted)) && (

@@ -1,5 +1,5 @@
 import { Paged } from "./Paged";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Dices,
   ShoppingBasket,
@@ -17,6 +17,7 @@ import {
   portions,
 } from "./model";
 import { useApp, Food, Picks, Modal } from "./ui";
+import { SelectButton, SelectTray, Stepper, useDismiss } from "./Select";
 import { choose, filter, merge } from "./store";
 
 const days = [..."一二三四五六日"].map((x) => "周" + x);
@@ -108,7 +109,14 @@ export function Planner({ back }: { back: () => void }) {
   const [mode, setMode] = useState(lunchModes[0]),
     [health, setHealth] = useState("不限"),
     [structure, setStructure] = useState(structures[0]),
-    [people, count] = useState(2);
+    [people, count] = useState(2),
+    [dayOpen, setDayOpen] = useState(false);
+  const dayBox = useRef<HTMLDivElement>(null);
+  useDismiss(dayOpen, dayBox, () => setDayOpen(false));
+  const dayOpts = days.map((s, i) => ({
+    value: i,
+    label: s + (i === today ? " · 今天" : ""),
+  }));
   const all = Object.values(plan).flat();
   const pool = filter(data, initial);
   const byId = new Map(data.dishes.map((d) => [d.id, d]));
@@ -180,23 +188,28 @@ export function Planner({ back }: { back: () => void }) {
         </div>
       </div>
       <div className="between wrap plan-tools">
-        <div className="row">
-          <select
-            aria-label="载入哪一天"
+        <div ref={dayBox} className="row plan-day-row">
+          <SelectButton
+            label="载入哪一天"
+            className="plan-day-trigger"
             value={day}
-            onChange={(e) => setDay(+e.target.value)}
-          >
-            {days.map((s, i) => (
-              <option key={s} value={i}>
-                {s}
-                {i === today ? " · 今天" : ""}
-              </option>
-            ))}
-          </select>
+            options={dayOpts}
+            open={dayOpen}
+            onToggle={() => setDayOpen((o) => !o)}
+          />
           <button className="soft" onClick={loadDay}>
             <Utensils />
             载入今日菜单
           </button>
+          {dayOpen && (
+            <SelectTray
+              label="载入哪一天"
+              value={day}
+              options={dayOpts}
+              onChange={setDay}
+              onClose={() => setDayOpen(false)}
+            />
+          )}
         </div>
         <button className="soft" onClick={buy} disabled={!all.length}>
           <ShoppingBasket />
@@ -238,26 +251,19 @@ export function Planner({ back }: { back: () => void }) {
                           </span>
                         </button>
                         <div className="row">
-                          <select
-                            aria-label={label + dish.name + "份量"}
+                          <Stepper
+                            label={label + dish.name + "份量"}
                             value={o.count}
-                            onChange={(e) =>
+                            max={4}
+                            onChange={(n) =>
                               patch(
                                 key,
                                 orders.map((x) =>
-                                  x === o
-                                    ? { ...x, count: +e.target.value }
-                                    : x,
+                                  x === o ? { ...x, count: n } : x,
                                 ),
                               )
                             }
-                          >
-                            {[1, 2, 3, 4].map((n) => (
-                              <option value={n} key={n}>
-                                {n}人份
-                              </option>
-                            ))}
-                          </select>
+                          />
                           <button
                             aria-label={"移除" + label + dish.name}
                             onClick={() =>
@@ -343,18 +349,12 @@ export function Planner({ back }: { back: () => void }) {
             <Picks options={lunchModes} value={mode} set={setMode} />
             <h3>晚餐结构</h3>
             <Picks options={structures} value={structure} set={setStructure} />
-            <label>
-              健康倾向
-              <select
-                aria-label="健康倾向"
-                value={health}
-                onChange={(e) => setHealth(e.target.value)}
-              >
-                {["不限", "轻卡低脂优先", "高蛋白优先"].map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
+            <h3>健康倾向</h3>
+            <Picks
+              options={["不限", "轻卡低脂优先", "高蛋白优先"] as const}
+              value={health}
+              set={setHealth}
+            />
             <h3>每道菜的份量</h3>
             <Picks
               options={["1人", "2人", "3人", "4人"]}

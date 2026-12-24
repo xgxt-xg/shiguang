@@ -88,10 +88,11 @@ export function useInstall() {
         : "请在 Chrome 或 Edge 菜单中选择「安装应用」或「添加到主屏幕」。若已安装，可直接从桌面打开。",
     );
   }
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const button =
     web && !hidden ? (
       <button className="link" onClick={install}>
-        📲 安装到手机桌面
+        {mobile ? "📲 安装到手机桌面" : "📲 安装到桌面"}
       </button>
     ) : null;
   return {

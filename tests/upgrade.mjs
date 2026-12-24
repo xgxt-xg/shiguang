@@ -267,7 +267,10 @@ export async function upgrade(p) {
   await click("新增菜品");
   await modal.getByLabel("菜品名称").fill("ABC私厨");
   await modal.getByLabel("私房小贴士").fill("lowSUGAR");
-  await modal.getByLabel("菜系").selectOption("江浙本帮");
+  await modal.getByRole("button", { name: "菜系" }).click();
+  await modal
+    .locator('.select-tray [role="option"][data-value="江浙本帮"]')
+    .click();
   await modal.locator(".gallery summary").click();
   await click("选择封面 红烧肉", modal);
   const tag = modal.getByLabel("新建标签");
@@ -286,9 +289,11 @@ export async function upgrade(p) {
   const custom = (await data()).dishes[0];
   assert.equal(custom.cover, "in24");
   assert.ok(custom.tags.includes("带饭BOX"));
-  await p.getByLabel("场景").selectOption("带饭BOX");
+  await p.getByRole("button", { name: "场景" }).click();
+  await p.locator('.select-tray [role="option"][data-value="带饭BOX"]').click();
   assert.equal(await p.locator(".tile").count(), 1);
-  await p.getByLabel("场景").selectOption("");
+  await p.getByRole("button", { name: "场景" }).click();
+  await p.locator('.select-tray [role="option"][data-value=""]').click();
   await click("选吃啥", nav);
   await click(/场景筛选/);
   await click("带饭BOX", modal);
@@ -361,12 +366,19 @@ export async function upgrade(p) {
     await btn("ABC私厨").waitFor();
   }
   await search.fill("abc");
-  await p.getByLabel("菜系").selectOption("川湘辣味");
+  await p.getByRole("button", { name: "菜系" }).click();
+  await p
+    .locator('.select-tray [role="option"][data-value="川湘辣味"]')
+    .click();
   assert.equal(await p.locator(".tile").count(), 0);
-  await p.getByLabel("菜系").selectOption("江浙本帮");
+  await p.getByRole("button", { name: "菜系" }).click();
+  await p
+    .locator('.select-tray [role="option"][data-value="江浙本帮"]')
+    .click();
   await btn("ABC私厨").waitFor();
   await search.fill("");
-  await p.getByLabel("菜系").selectOption("");
+  await p.getByRole("button", { name: "菜系" }).click();
+  await p.locator('.select-tray [role="option"][data-value=""]').click();
   await click("管理分组");
   await click("新建分组");
   await modal.getByLabel("分组名称").fill("周五限定");
@@ -376,8 +388,14 @@ export async function upgrade(p) {
   const id = (await data()).collections[0].id;
   await click("选吃啥", nav);
   await click(/场景筛选/);
-  await modal.getByLabel("从指定分组抽").selectOption(id);
-  await modal.getByLabel("菜系").selectOption("江浙本帮");
+  await modal.getByRole("button", { name: "从指定分组抽" }).click();
+  await modal
+    .locator(`.select-tray [role="option"][data-value="${id}"]`)
+    .click();
+  await modal.getByRole("button", { name: "菜系" }).click();
+  await modal
+    .locator('.select-tray [role="option"][data-value="江浙本帮"]')
+    .click();
   await click(/查看 1 道候选/);
   await click("开始转盘");
   await see("今日命中");
