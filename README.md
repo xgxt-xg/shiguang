@@ -23,7 +23,7 @@
 
 ## 安卓安装与发布
 
-- 到最新 Release 的 Assets 下载 **食光签-android.apk**。当前包名 `com.shiguang.eatwhat`，最低 Android 7，建议使用更新的系统 WebView。进入应用后无需安装 PWA。首次按返回键关闭最上层弹窗或回首页，首页连续两次按返回键退出。
+- 到最新 Release 的 Assets 下载 **食光签-android.apk**。GitHub 下载时文件名为 `shiguang-android.apk`，工作流 Artifact 和本地副本保留中文名。当前包名 `com.shiguang.eatwhat`，最低 Android 7，建议使用更新的系统 WebView。进入应用后无需安装 PWA。首次按返回键关闭最上层弹窗或回首页，首页连续两次按返回键退出。
 - 海报、小票、JSON 备份和 Markdown 菜谱书走系统分享面板。可选择支持保存文件的接收应用，具体选项由手机决定。临时文件写入应用缓存，下次启动会清理超过一天的导出文件。应用内、网页和单文件的数据相互独立，切换前先导出 JSON 备份。
 - 在 Actions → Android APK → Run workflow 手动构建，或推送 `v*` 标签。构建成功后可下载 `shiguang-android` Artifact，标签构建还会创建或更新对应 Release。源码版本取自 package.json，发布前同步更新版本号，versionCode 随工作流运行编号递增。
 - 在仓库 Settings → Secrets and variables → Actions 添加 `ANDROID_KEYSTORE_BASE64`（签名库的 Base64 内容）、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`，四项齐全时运行 assembleRelease 并校验签名。缺少任一项时构建可安装的 Debug 测试包。签名配置齐全但无效时构建失败。请自行保管长期签名库，勿提交密钥或密码。

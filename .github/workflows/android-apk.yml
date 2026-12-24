@@ -84,8 +84,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # GitHub strips Chinese characters from URLs. Keep the original display name.
+          cp 食光签-android.apk shiguang-android.apk
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "食光签-android.apk#食光签-android.apk" --clobber
+            gh release upload "$TAG" "shiguang-android.apk#食光签-android.apk" --clobber
           else
-            gh release create "$TAG" "食光签-android.apk#食光签-android.apk" --verify-tag --title "食光签 $TAG" --notes "$APK_NOTE"
+            gh release create "$TAG" "shiguang-android.apk#食光签-android.apk" --verify-tag --title "食光签 $TAG" --notes "$APK_NOTE"
           fi
