@@ -9,7 +9,7 @@ import {
 import { X, Check, Clipboard, ChefHat, Bike, Heart } from "lucide-react";
 import { type Data, type Dish, home } from "./model";
 import type { Batch } from "./store";
-import { photo, fallbackPhoto } from "./Photos";
+import { useCover } from "./Photos";
 import faces from "./emoji.json";
 import chef from "./chef.png";
 export const state = createContext<{
@@ -33,6 +33,18 @@ export const useApp = () => useContext(state);
 export function face(emoji: string) {
   return (faces as Record<string, string>)[emoji.replace(/\ufe0f/g, "")];
 }
+function DishCover({ d }: { d: Dish }) {
+  const { src, onError } = useCover(d);
+  return (
+    <img
+      onError={onError}
+      loading={import.meta.env.MODE === "web" ? "lazy" : "eager"}
+      className="cover"
+      src={src}
+      alt=""
+    />
+  );
+}
 export function Food({
   d,
   e,
@@ -43,22 +55,18 @@ export function Food({
   size?: number;
 }) {
   const icon = d?.emoji || e || "🍳",
-    src = d ? photo(d) : face(icon);
+    src = d ? "" : face(icon);
   return (
     <span
       className="food"
       aria-hidden
       style={{ width: size, height: size, fontSize: size * 0.85 }}
     >
-      {src ? (
+      {d ? (
+        <DishCover d={d} />
+      ) : src ? (
         <img
-          onError={(e) => {
-            const el = e.currentTarget;
-            if (d && el.getAttribute("src") !== chef)
-              el.src = fallbackPhoto(d, el.getAttribute("src") ?? "");
-          }}
           loading={import.meta.env.MODE === "web" ? "lazy" : "eager"}
-          className={d ? "cover" : ""}
           src={src}
           alt=""
         />

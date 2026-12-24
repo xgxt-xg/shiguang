@@ -19,7 +19,7 @@ import {
   Moon,
   Clock3,
 } from "lucide-react";
-import { Photo, photo, fallbackPhoto } from "./Photos";
+import { Photo, useCover } from "./Photos";
 import confetti from "canvas-confetti";
 import {
   fortune,
@@ -41,6 +41,46 @@ import { CopyOrder, useApp, Food, Kind, Modal, Picks, Empty } from "./ui";
 import { Poster } from "./Poster";
 import { Avoid } from "./Preferences";
 import { Slots, Cards, Battle } from "./Games";
+function WheelPhoto({ d, i, r }: { d: Dish; i: number; r: number }) {
+  const { src, onError } = useCover(d);
+  const [loadedSrc, setLoadedSrc] = useState("");
+  const ready = loadedSrc === src;
+  return (
+    <>
+      <circle cy="-125" r={r + 2.5} fill="white" className="photo-rim" />
+      <circle cy="-125" r={r} fill="var(--shade)" className="photo-bg" />
+      {!ready && (
+        <text
+          className="photo-placeholder"
+          y="-125"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={Math.max(10, Math.round(r * 1.05))}
+          aria-hidden="true"
+        >
+          {d.emoji || "🍽️"}
+        </text>
+      )}
+      <clipPath id={"slicePhoto" + i}>
+        <circle cy="-125" r={r} />
+      </clipPath>
+      <image
+        key={src}
+        href={src}
+        xlinkHref={src}
+        x={-r}
+        y={-125 - r}
+        width={r * 2}
+        height={r * 2}
+        clipPath={"url(#slicePhoto" + i + ")"}
+        preserveAspectRatio="xMidYMid slice"
+        opacity={ready ? 1 : 0}
+        onLoad={() => setLoadedSrc(src)}
+        onError={onError}
+      />
+    </>
+  );
+}
 function Fortune({ stamp }: { stamp: string }) {
   const n = Math.floor(Date.parse(stamp) / 86400000);
   return (
@@ -299,7 +339,6 @@ function Wheel({
             <g ref={group}>
               {items.map((d, i) => {
                 const { width, midAngle } = slices[i],
-                  src = photo(d),
                   letters = Array.from(d.name);
                 const radial = weighted && width < 22;
                 const max = radial
@@ -361,34 +400,7 @@ function Wheel({
                     >
                       {title}
                     </text>
-                    {!radial && (
-                      <>
-                        <circle
-                          cy="-125"
-                          r={r + 2.5}
-                          fill="white"
-                          className="photo-rim"
-                        />
-                        <clipPath id={"slicePhoto" + i}>
-                          <circle cy="-125" r={r} />
-                        </clipPath>
-                        <image
-                          href={src}
-                          x={-r}
-                          y={-125 - r}
-                          width={r * 2}
-                          height={r * 2}
-                          clipPath={"url(#slicePhoto" + i + ")"}
-                          preserveAspectRatio="xMidYMid slice"
-                          onError={(e) => {
-                            const el = e.currentTarget,
-                              current = el.getAttribute("href") ?? "",
-                              next = fallbackPhoto(d, current);
-                            if (current !== next) el.setAttribute("href", next);
-                          }}
-                        />
-                      </>
-                    )}
+                    {!radial && <WheelPhoto d={d} i={i} r={r} />}
                   </g>
                 );
               })}

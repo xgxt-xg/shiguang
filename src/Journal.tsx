@@ -1,5 +1,5 @@
 import { saveText, android } from "./platform";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   CalendarDays,
   ChevronLeft,
@@ -38,6 +38,12 @@ import { Poster, Receipt } from "./Poster";
 import { cookbook } from "./cookbook";
 import { Kitchen, Avoid, ManageTags } from "./Preferences";
 import { Config } from "./Assistant";
+import {
+  webCacheable,
+  coverTotal,
+  coverCacheStats,
+  warmAllCovers,
+} from "./Photos";
 import notices from "./notices.txt?raw";
 import { stockNames, restore, fresh, section } from "./store";
 function amount(x: ShoppingItem) {
@@ -485,10 +491,56 @@ function Calendar() {
 }
 function Backup() {
   const { data, update, ask, toast, go, blocked } = useApp();
+  const [cacheStat, setCacheStat] = useState({ cached: 0, total: coverTotal });
+  const [warming, setWarming] = useState(false);
+  const warmAbort = useRef<AbortController | null>(null);
   const bytes = useMemo(
     () => (blocked ? 0 : new Blob([JSON.stringify(data)]).size),
     [data, blocked],
   );
+  useEffect(() => {
+    if (!webCacheable) return;
+    let alive = true;
+    coverCacheStats()
+      .then((s) => {
+        if (alive) setCacheStat(s);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      warmAbort.current?.abort();
+    };
+  }, []);
+  async function cacheAllCovers() {
+    if (warming || !webCacheable) return;
+    if (navigator.onLine === false) {
+      toast("当前处于离线状态，请连接 Wi-Fi 后重试");
+      return;
+    }
+    const ctrl = new AbortController();
+    warmAbort.current = ctrl;
+    setWarming(true);
+    try {
+      const res = await warmAllCovers(
+        (done, total) => setCacheStat({ cached: done, total }),
+        ctrl.signal,
+      );
+      if (ctrl.signal.aborted) return;
+      setCacheStat({ cached: res.cached, total: res.total });
+      if (res.quota) {
+        toast("设备缓存空间不足，已保留当前已缓存封面");
+      } else if (res.cached >= res.total) {
+        toast(`已缓存全部 ${res.total} 张封面，切流量或断网也能秒出图`);
+      } else {
+        toast(
+          `已缓存 ${res.cached} / ${res.total} 张，弱网下可连 Wi-Fi 后重试`,
+        );
+      }
+    } finally {
+      if (warmAbort.current === ctrl) warmAbort.current = null;
+      setWarming(false);
+    }
+  }
   function downloadBook() {
     saveText(
       "食光签菜谱书-" + day() + ".md",
@@ -548,6 +600,28 @@ function Backup() {
             ? "存档较大，建议立即导出 JSON，再整理不需要的照片。"
             : "可用空间因设备而异，建议定期备份。"}
         </small>
+      )}
+      {webCacheable && (
+        <div className="stack">
+          <small className="muted">
+            美食封面离线缓存：已缓存 {cacheStat.cached} / {cacheStat.total}{" "}
+            张（连 Wi-Fi 缓存一次，切流量或断网也能秒出图）。
+          </small>
+          <div className="chips">
+            <button
+              className="soft"
+              disabled={warming || cacheStat.cached >= cacheStat.total}
+              onClick={cacheAllCovers}
+            >
+              {cacheStat.cached >= cacheStat.total ? <Check /> : <Download />}
+              {warming
+                ? `正在缓存 ${cacheStat.cached} / ${cacheStat.total}…`
+                : cacheStat.cached >= cacheStat.total
+                  ? `已缓存全部 ${cacheStat.total} 张封面`
+                  : `缓存全部 ${cacheStat.total} 张封面（约 4.1 MB）`}
+            </button>
+          </div>
+        </div>
       )}
       <div className="chips">
         <button disabled={blocked} className="soft" onClick={downloadBook}>
